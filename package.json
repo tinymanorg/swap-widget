@@ -2,7 +2,7 @@
   "name": "swap-widget",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://hipo.github.io/ui098gh4350u9h435y-swap-widget",
+  "homepage": "https://tinymanorg.github.io/swap-widget/",
   "dependencies": {
     "@blockshake/defly-connect": "^1.1.2",
     "@emotion/react": "^11.10.6",
