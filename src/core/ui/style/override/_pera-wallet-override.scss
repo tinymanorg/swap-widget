@@ -1,0 +1,5 @@
+.pera-connect-modal__body--should-remove-before {
+  &:before {
+    content: none;
+  }
+}

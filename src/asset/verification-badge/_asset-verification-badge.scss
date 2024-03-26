@@ -1,0 +1,26 @@
+.asset-verification-badge__link-button {
+  padding: 0;
+
+  background-color: transparent;
+
+  text-transform: none;
+
+  &:hover,
+  &:focus,
+  &:active {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.asset-verification-badge--mode--verbose {
+  padding: 7px 16px;
+
+  .asset-verification-badge__icon {
+    margin-right: 8px;
+  }
+}
+
+.asset-verification-badge-tooltip:after {
+  display: none;
+}

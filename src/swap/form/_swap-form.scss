@@ -1,0 +1,39 @@
+.swap-form {
+  height: 364px;
+
+  padding: 20px 0;
+
+  background-color: var(--container-bg);
+
+  border-radius: var(--swap-form-border-radius);
+
+  .container-button {
+    margin-top: auto;
+  }
+
+  > * {
+    margin: 0 20px;
+  }
+
+  .tooltip-trigger {
+    .container-button {
+      width: 100%;
+    }
+  }
+}
+
+.swap-form__flip-assets {
+  margin: 8px 0;
+}
+
+.swap-form__info-message {
+  margin: auto 20px;
+}
+
+.swap-form__swap-button__tooltip-content {
+  max-width: 390px;
+}
+
+.swap-form__asset-out {
+  margin-bottom: 20px;
+}

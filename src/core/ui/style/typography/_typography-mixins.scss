@@ -1,0 +1,59 @@
+@mixin typography--display {
+  font-family: "Tiny", monospace;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 34px;
+  letter-spacing: -2px;
+}
+
+@mixin typography--title() {
+  font-family: "Barlow", sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: normal;
+}
+
+@mixin typography--body() {
+  font-family: "Barlow", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: normal;
+}
+
+@mixin typography--caption() {
+  font-family: "Barlow", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: normal;
+}
+
+@mixin typography--tiny() {
+  font-family: "Barlow", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 14.4px;
+  letter-spacing: -0.02em;
+}
+
+@mixin typography--button() {
+  font-family: "Barlow", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 1px;
+}
+
+@mixin is-normal-text() {
+  font-weight: 400;
+}
+
+@mixin is-medium-text() {
+  font-weight: 500;
+}
+
+@mixin is-bold-text() {
+  font-weight: 600;
+}

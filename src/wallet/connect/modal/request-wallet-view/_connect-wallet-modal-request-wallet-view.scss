@@ -1,0 +1,45 @@
+@import "../../../../core/ui/style/media-queries";
+
+.connect-wallet-modal-request-wallet-view__body {
+  // add padding so that the content width becomes 285px;
+  width: calc(320px + 32px);
+
+  margin: 84px auto;
+
+  text-align: center;
+
+  .connect-wallet-modal-animation {
+    margin-bottom: 32px;
+  }
+}
+
+.connect-wallet-modal-request-wallet-view__message {
+  gap: 8px;
+
+  text-align: center;
+  white-space: pre-line;
+}
+
+.connect-wallet-modal-request-wallet-view__footer__message {
+  padding-left: 2px;
+}
+
+.connect-wallet-modal-request-wallet-view__footer__cancel-button {
+  --highlighted: var(--text-gray);
+
+  height: 26px;
+
+  padding: unset;
+}
+
+.connect-wallet-modal-request-wallet-view__try-again-button {
+  margin-top: 40px;
+}
+
+@include for-small-screens() {
+  .connect-wallet-modal-request-wallet-view__body {
+    width: 80%;
+
+    margin: 75px auto;
+  }
+}

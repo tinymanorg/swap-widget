@@ -1,0 +1,67 @@
+.swap-details-modal {
+  height: 401px;
+
+  padding: 20px 0 24px;
+
+  .close-icon {
+    rect {
+      fill: var(--text-main);
+    }
+  }
+}
+
+.swap-details-modal__modal-header {
+  padding: 0 24px;
+
+  .button--icon-only {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.swap-details-modal__pair-assets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+
+  margin-top: 22px;
+  padding: 0 24px;
+
+  .arrow-right-icon {
+    margin-top: 16px;
+
+    path {
+      fill: var(--text-gray-lighter);
+    }
+  }
+}
+
+.swap-details-modal__price-details {
+  display: grid;
+  gap: 4px;
+
+  padding: 0 24px;
+}
+
+.swap-details-modal__swap-button-container {
+  width: 100%;
+
+  padding: 24px 24px 0;
+}
+
+.swap-details-modal__swap-button-container__button {
+  width: 100%;
+}
+
+.swap-details-modal__price-details__price-info {
+  span {
+    color: var(--text-main);
+  }
+
+  .pair-price-info-button__change-icon {
+    path {
+      fill: var(--text-main);
+    }
+  }
+}

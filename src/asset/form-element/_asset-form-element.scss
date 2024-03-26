@@ -1,0 +1,146 @@
+@import "../../core/ui/style/typography/typography-mixins";
+
+.asset-form-element {
+  background-color: var(--container-bg);
+}
+
+.asset-form-element--no-input .asset-form-element__select-asset-view-button {
+  justify-content: flex-start;
+
+  width: 100%;
+
+  background-color: transparent;
+}
+
+.asset-form-element__form-field--has-value {
+  .dollar-value {
+    position: absolute;
+    bottom: 10px;
+    right: 0;
+  }
+}
+
+.asset-form-element__asset-info-container {
+  width: max-content;
+  max-width: 100%;
+}
+
+.asset-form-element__asset-info-container,
+.asset-form-element__select-asset-view-button.button {
+  --button-bg: transparent;
+
+  padding: 0;
+
+  .asset-name-with-logo-and-unit {
+    width: 240px;
+
+    border-radius: 3px;
+
+    text-align: left;
+  }
+}
+
+.asset-form-element__select-asset-view-button {
+  gap: 2px;
+
+  &:hover,
+  &:active,
+  &:focus {
+    --button-bg: var(--layer-3);
+  }
+}
+
+.asset-form-element--is-unselected {
+  .asset-form-element__select-asset-view-button {
+    display: flex;
+    justify-content: flex-start;
+    gap: 16px;
+
+    width: 100%;
+
+    text-transform: unset;
+  }
+}
+
+.asset-form-element__select-asset-view-button__token-icon {
+  width: 24px;
+  height: 24px;
+
+  margin-right: 16px;
+
+  background-color: rgba(var(--helper-neutral-rgb), 0.15);
+  border-radius: 50%;
+
+  .token-icon {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.asset-form-element__form-field {
+  position: relative;
+
+  margin-bottom: 0;
+
+  .input-container {
+    border: unset;
+  }
+
+  .input-container--has-error {
+    .input {
+      color: var(--helper-danger);
+    }
+  }
+
+  .input {
+    @include typography--display();
+
+    --input-height: 34px;
+
+    padding: 0;
+
+    color: var(--text-main);
+
+    background-color: var(--container-bg);
+  }
+}
+
+.asset-form-element__quick-amount-buttons {
+  margin: 12px 12px 6px;
+
+  .button--is-inactive:not(.button--is-pending) {
+    --button-bg: var(--transparent);
+  }
+}
+
+.asset-form-element--has-error {
+  .asset-form-element__asset-balance {
+    color: var(--helper-danger);
+  }
+}
+
+.asset-form-element__asset-info {
+  margin-bottom: 16px;
+}
+
+.asset-form-element__input {
+  .input {
+    border: none;
+  }
+}
+
+.asset-form-element__asset-unit-and-id {
+  animation: var(--fade-in);
+
+  &--is-hidden {
+    display: none;
+  }
+}
+
+.asset-form-element__balance {
+  animation: var(--fade-in);
+
+  &--is-hidden {
+    display: none;
+  }
+}

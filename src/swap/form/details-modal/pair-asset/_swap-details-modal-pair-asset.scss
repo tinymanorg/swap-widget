@@ -1,0 +1,12 @@
+.swap-details-modal-pair-asset {
+  display: grid;
+  justify-items: center;
+
+  &__logo {
+    margin-bottom: 12px;
+  }
+
+  &__dollar-amount {
+    margin-bottom: 4px;
+  }
+}

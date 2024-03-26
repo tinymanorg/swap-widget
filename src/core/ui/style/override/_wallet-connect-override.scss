@@ -1,0 +1,73 @@
+#walletconnect-wrapper {
+  max-width: var(--widget-width);
+  /* stylelint-disable-next-line declaration-no-important */
+  height: var(--widget-height) !important;
+
+  .walletconnect-qrcode__base {
+    max-width: inherit;
+    height: inherit;
+
+    padding: unset;
+
+    background: var(--overlay);
+    border-radius: 20px;
+  }
+
+  .walletconnect-modal__base {
+    position: absolute;
+    top: unset;
+    bottom: 0;
+
+    width: calc(100% - 8px);
+    height: 400px;
+
+    overflow: auto;
+
+    margin: 4px;
+
+    transform: unset;
+  }
+
+  .walletconnect-modal__header {
+    position: unset;
+
+    align-items: center;
+
+    height: auto;
+
+    margin-bottom: 32px;
+
+    > p {
+      color: rgba(60, 66, 82, 0.6);
+    }
+  }
+
+  .walletconnect-modal__close__wrapper {
+    position: unset;
+  }
+
+  .walletconnect-qrcode__text {
+    font-size: 16px;
+  }
+
+  .walletconnect-qrcode__image {
+    width: calc(100% - 100px);
+    min-width: 200px;
+  }
+
+  .walletconnect-modal__footer {
+    margin-top: 20px;
+
+    a:not(.button):hover {
+      color: unset;
+    }
+  }
+
+  .walletconnect-qrcode__notification {
+    position: unset;
+
+    &.notification__show {
+      position: absolute;
+    }
+  }
+}

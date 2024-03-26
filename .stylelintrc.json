@@ -1,0 +1,23 @@
+{
+  "extends": ["@hipo/stylelint-config-base"],
+  "plugins": [
+    "stylelint-order",
+    "stylelint-scss",
+    "stylelint-no-unsupported-browser-features"
+  ],
+  "rules": {
+    "value-list-comma-newline-after": null,
+    "font-family-name-quotes": null,
+    "function-parentheses-space-inside": "never-single-line",
+    "function-comma-space-after": "always-single-line",
+    "selector-class-pattern": null,
+    "keyframes-name-pattern": null,
+    "scss/at-mixin-argumentless-call-parentheses": null,
+    "color-function-notation": null,
+    "no-descending-specificity": null,
+    "declaration-colon-newline-after": null,
+    "declaration-block-no-redundant-longhand-properties": null,
+    "alpha-value-notation": null,
+    "scss/percent-placeholder-pattern": null
+  }
+}

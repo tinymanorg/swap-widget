@@ -1,0 +1,36 @@
+/* Make sure these values match with windowSizeConstants.ts */
+
+$xxsmall-max-width: 560px;
+$xsmall-max-width: 767px;
+$small-max-width: 935px;
+$mid-range-screen-max-width: 1160px;
+
+@mixin for-screens-with-max-width($max-width) {
+  @media only screen and (max-width: #{$max-width}) {
+    @content;
+  }
+}
+
+@mixin for-xxsmall-screens {
+  @include for-screens-with-max-width($xxsmall-max-width) {
+    @content;
+  }
+}
+
+@mixin for-xsmall-screens {
+  @include for-screens-with-max-width($xsmall-max-width) {
+    @content;
+  }
+}
+
+@mixin for-small-screens {
+  @include for-screens-with-max-width($small-max-width) {
+    @content;
+  }
+}
+
+@mixin for-mid-range-screens {
+  @include for-screens-with-max-width($mid-range-screen-max-width) {
+    @content;
+  }
+}

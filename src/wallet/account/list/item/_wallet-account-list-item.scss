@@ -1,0 +1,59 @@
+@import "../../../../core/ui/style/media-queries";
+
+.wallet-account-list-item__balance-info {
+  gap: 24px;
+}
+
+.wallet-account-list-item__account-info {
+  gap: 2px;
+}
+
+.wallet-account-list-item {
+  .list-item__click-wrapper {
+    &:hover,
+    &:focus {
+      background-color: var(--layer-3);
+
+      .wallet-account-list-item__button {
+        background-color: var(--button-default-hover-bg);
+      }
+    }
+
+    &:active {
+      background-color: unset;
+
+      .wallet-account-list-item__button {
+        color: var(--button-default-pressed-text);
+        background-color: var(--button-default-pressed-bg);
+      }
+    }
+  }
+}
+
+.wallet-account-list-item__content-wrapper {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 2fr;
+
+  padding: 12px;
+}
+
+.wallet-account-list-item__right-arrow-icon {
+  path,
+  rect {
+    fill: var(--text-gray-lighter);
+  }
+}
+
+@include for-xxsmall-screens() {
+  .wallet-account-list-item {
+    .list-item__click-wrapper {
+      grid-template-columns: 110px 1fr;
+      gap: 12px;
+    }
+  }
+
+  .wallet-account-list-item__button {
+    grid-column: 1 / span 2;
+  }
+}

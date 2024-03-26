@@ -1,0 +1,15 @@
+.swap-details-modal-detail-row__title-tooltip {
+  .tooltip-trigger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__content {
+    // TODO: make sure this is working as expected
+    width: 305px;
+
+    padding: 12px;
+  }
+}

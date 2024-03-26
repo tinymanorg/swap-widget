@@ -1,0 +1,72 @@
+@import "../../ui/style/typography/typography-mixins";
+
+.sign-flow-success-view {
+  flex-direction: column;
+
+  gap: 8px;
+
+  width: 100%;
+
+  padding-top: 32px;
+}
+
+.sign-flow-success-view__text-container {
+  flex-direction: column;
+
+  gap: 8px;
+
+  padding: 0 47px;
+}
+
+.sign-flow-success-view__tick-icon-container {
+  width: 32px;
+  height: 32px;
+
+  background-color: var(--helper-peace);
+  border-radius: 8px;
+
+  .tick-icon {
+    path {
+      fill: var(--container-bg);
+    }
+  }
+}
+
+.sign-flow-success-view__text-container__title {
+  margin-top: 16px;
+}
+
+.sign-flow-success-view__button-container {
+  width: 100%;
+
+  margin-top: 48px;
+}
+
+.sign-flow-success-view__button-container__copy-address-button {
+  width: unset;
+
+  padding: 0 10px;
+
+  span {
+    @include typography--body();
+    @include is-medium-text();
+
+    color: var(--button-default-text);
+  }
+}
+
+.sign-flow-success-view__button-container__algo-explorer-button {
+  --button-height: 32px;
+
+  padding: 0 10px;
+}
+
+.sign-flow-success-view__back-to-swap-button {
+  width: 100%;
+
+  margin-top: 12px;
+}
+
+.sign-flow-success-view__description {
+  max-width: 264px;
+}
