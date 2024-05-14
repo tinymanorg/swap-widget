@@ -1,12 +1,13 @@
 /* eslint-disable complexity */
 import {ReactComponent as TokenIcon} from "../../core/ui/icon/Token.svg";
+import {ReactComponent as MoreIcon} from "../../core/ui/icon/More.svg";
 
 import "./_asset-form-element.scss";
 
 import {convertFromBaseUnits} from "@tinymanorg/tinyman-js-sdk";
 import classNames from "classnames";
 import {FormField, NumberInput, NumberInputProps} from "@hipo/react-ui-toolkit";
-import {useRef} from "react";
+import {Fragment, useRef} from "react";
 
 import DollarValue from "../../component/dollar-value/DollarValue";
 import {formatNumber, isFiniteNumber} from "../../core/util/number/numberUtils";
@@ -181,7 +182,11 @@ function AssetFormElement({
 
   function renderAssetInfo() {
     const AssetInfo = asset ? (
-      <AssetNameWithLogo asset={asset} />
+      <Fragment>
+        <AssetNameWithLogo asset={asset} />
+
+        <MoreIcon />
+      </Fragment>
     ) : (
       <div className={"typography--body is-bold-text is-vertically-centered"}>
         <span
