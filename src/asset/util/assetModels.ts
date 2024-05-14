@@ -61,6 +61,7 @@ type ListAssetRequestParams = ListRequestParams & {
   is_wrapped?: boolean;
   include_v2_pools?: boolean;
   is_folks_lending_asset?: boolean;
+  ids?: number[];
 };
 
 export type {

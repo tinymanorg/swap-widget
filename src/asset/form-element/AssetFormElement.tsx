@@ -23,6 +23,7 @@ import {SimpleAsset} from "../util/assetModels";
 import Typography, {TypographyProps} from "../../component/typography/Typography";
 import Button from "../../component/button/Button";
 import AssetNameWithLogo from "../name/with-logo/AssetNameWithLogo";
+import {getSelectableAssetsFromSearchParams} from "../../core/widgetUtils";
 
 interface AssetFormElementProps {
   asset: SimpleAsset | null;
@@ -50,7 +51,11 @@ function AssetFormElement({
   const assetBalanceElementRef = useRef<HTMLDivElement>();
   const assetUnitAndIdElementRef = useRef<HTMLDivElement>();
 
-  const isAssetChangeDisabled = typeof onBrowseToSelectAssetView !== "function";
+  const selectableAssets = getSelectableAssetsFromSearchParams();
+  const isAssetChangeDisabled =
+    typeof onBrowseToSelectAssetView !== "function" ||
+    !selectableAssets ||
+    selectableAssets.length === 0;
 
   const selectedAccount = useSelectedAccount();
   const priceData = useAssetPrices();
@@ -184,8 +189,6 @@ function AssetFormElement({
     const AssetInfo = asset ? (
       <Fragment>
         <AssetNameWithLogo asset={asset} />
-
-        <MoreIcon />
       </Fragment>
     ) : (
       <div className={"typography--body is-bold-text is-vertically-centered"}>
@@ -210,6 +213,8 @@ function AssetFormElement({
         typography={typography}
         onClick={onBrowseToSelectAssetView}>
         {AssetInfo}
+
+        <MoreIcon />
       </Button>
     );
   }

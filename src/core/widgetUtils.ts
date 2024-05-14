@@ -21,6 +21,17 @@ function getParentUrlFromSearchParams(): string | undefined {
   return parentUrl;
 }
 
+function getSelectableAssetsFromSearchParams(): number[] | undefined {
+  const searchParams = new URLSearchParams(document.location.search);
+  const selectableAssets = searchParams.get(SwapWidgetSearchParamKey.SELECTABLE_ASSETS);
+
+  if (selectableAssets) {
+    return JSON.parse(selectableAssets);
+  }
+
+  return undefined;
+}
+
 function sendMessageToParentApp(
   data: SwapWidgetToApplicationMessage,
   parentUrlOrigin: string | undefined
@@ -107,5 +118,6 @@ export {
   sendMessageToParentApp,
   getPlatformFeePercentage,
   getPlatformFeeError,
-  getPlatformName
+  getPlatformName,
+  getSelectableAssetsFromSearchParams
 };
