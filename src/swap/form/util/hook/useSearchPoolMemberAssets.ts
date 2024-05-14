@@ -4,6 +4,7 @@ import {AssetListItemData} from "../../../../asset/util/assetModels";
 import useAsyncProcess from "../../../../core/network/async-process/useAsyncProcess";
 import {useWalletContext} from "../../../../wallet/util/context/WalletContext.utils";
 import assetApi from "../../../../asset/api/assetApi";
+import {getSelectableAssetsFromSearchParams} from "../../../../core/widgetUtils";
 
 interface UseSearchPoolMemberAssetsOptions {
   keyword: string;
@@ -19,6 +20,7 @@ function useSearchPoolMemberAssets({
   const {state, runAsyncProcess} =
     useAsyncProcess<ListRequestResponse<AssetListItemData>>();
   const {account, accountAssets} = useWalletContext();
+  const selectableAssets = getSelectableAssetsFromSearchParams();
 
   // joined the array together as string to avoid passing the array as dependency to useEffect
   const assetsToFilterOut_string = (assetsToFilterOut || []).join(",");
@@ -30,7 +32,8 @@ function useSearchPoolMemberAssets({
           {
             is_pool_member: true,
             search: keyword,
-            limit: limit ?? "all"
+            limit: limit ?? "all",
+            ids: selectableAssets
           },
           account,
           accountAssets
@@ -46,6 +49,7 @@ function useSearchPoolMemberAssets({
           };
         })
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [account, accountAssets, runAsyncProcess, keyword, limit, assetsToFilterOut_string]);
 
   return state;
