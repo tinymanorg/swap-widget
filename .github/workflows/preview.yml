@@ -16,7 +16,7 @@ jobs:
         if: github.event.action != 'closed'
       - uses: rossjrw/pr-preview-action@v1
         with:
-          source-dir: ./build/
+          source-dir: ./public/
           preview-branch: gh-pages
           umbrella-dir: pr-preview
           action: auto
