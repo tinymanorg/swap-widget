@@ -30,19 +30,19 @@ const DEFAULT_ALGORAND_NODE_PROVIDER_TYPE: AlgorandNodeProviderType = "algodev";
 const ALGOD_CREDENTIALS: AlgodCredentials = {
   mainnet: {
     algodev: {
-      clientToken: "",
-      clientServer: "https://mainnet-api.algonode.cloud/",
-      indexerToken: "",
-      indexerServer: "https://mainnet-idx.algonode.cloud/",
+      clientToken: "0dw4Qu6ckPJTQY540Z0sEokH910KUWKjsf312fxNtTcVjw5UUhhlK4s4odcXIoEz",
+      clientServer: "https://node-mainnet.chain.perawallet.app/",
+      indexerToken: "KegWFLYQnBNVeP4oHCX64dObBk8VemzYdNqsnAOIxYQ8aqJLQTYeVDQyZNnx1PZA",
+      indexerServer: "https://indexer-mainnet.chain.perawallet.app/",
       port: 443
     }
   },
   testnet: {
     algodev: {
-      clientToken: "",
-      clientServer: "https://testnet-api.algonode.cloud/",
-      indexerToken: "",
-      indexerServer: "https://testnet-idx.algonode.cloud/",
+      clientToken: "0dw4Qu6ckPJTQY540Z0sEokH910KUWKjsf312fxNtTcVjw5UUhhlK4s4odcXIoEz",
+      clientServer: "https://node-testnet.chain.perawallet.app/",
+      indexerToken: "KegWFLYQnBNVeP4oHCX64dObBk8VemzYdNqsnAOIxYQ8aqJLQTYeVDQyZNnx1PZA",
+      indexerServer: "https://indexer-testnet.chain.perawallet.app/",
       port: 443
     }
   }

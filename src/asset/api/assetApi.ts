@@ -3,8 +3,20 @@ import {FetcherMiddleware} from "../../core/network/fetcher/Fetcher";
 import {fetchJSONMiddleware} from "../../core/network/fetcher/fetcherUtils";
 import PeraApi from "../../core/network/pera-api/peraApi";
 import tinymanAnalyticsApiManager from "../../core/network/tinyman-analytics-api/TinymanAnalyticsApi";
+import {AppStateAccountData} from "../../wallet/account/accountTypes";
 import {DEFAULT_VERIFIED_ASSETS} from "../util/assetConstants";
-import {CurrentAssetPrices, PeraLabeledAsset, VerifiedAssets} from "../util/assetModels";
+import {
+  AssetListItemData,
+  CurrentAssetPrices,
+  ListAssetRequestParams,
+  PeraLabeledAsset,
+  VerifiedAssets
+} from "../util/assetModels";
+import {
+  filterInAssetsThatCanBePoolConstituentMiddleware,
+  filterOutNonLiquidAssetsMiddleware,
+  mapAssetToAssetListItemDataMiddleware
+} from "./assetApi.utils";
 
 const assetApi = {
   getCurrentAssetPrices(options?: {responseMiddlewares?: FetcherMiddleware[]}) {
@@ -37,6 +49,40 @@ const assetApi = {
       },
       "/labeled-assets/"
     );
+  },
+
+  listAssets(
+    params: ListAssetRequestParams,
+    account?: AppStateAccountData | null,
+    accountAssets?: AssetListItemData[],
+    responseMiddlewares?: FetcherMiddleware<any, any>[]
+  ) {
+    return tinymanAnalyticsApiManager.fetcher.default.run<
+      ListRequestResponse<AssetListItemData>
+    >(
+      {
+        method: "GET",
+        params,
+        responseMiddlewares: responseMiddlewares || [
+          fetchJSONMiddleware,
+          mapAssetToAssetListItemDataMiddleware(account || null, accountAssets || [])
+        ]
+      },
+      "/assets/"
+    );
+  },
+
+  listSwapAssets(
+    params: ListAssetRequestParams,
+    account?: AppStateAccountData | null,
+    accountAssets?: AssetListItemData[]
+  ) {
+    return this.listAssets(params, account, accountAssets, [
+      fetchJSONMiddleware,
+      filterOutNonLiquidAssetsMiddleware(),
+      filterInAssetsThatCanBePoolConstituentMiddleware(),
+      mapAssetToAssetListItemDataMiddleware(account || null, accountAssets || [])
+    ]);
   }
 };
 

@@ -53,6 +53,46 @@ const DEFAULT_VERIFIED_ASSETS: VerifiedAssets = IS_USING_MAINNET
 const ZERO_CLAWBACK_ADDRESS =
   "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAY5HFKQ";
 
+/* eslint-disable no-magic-numbers */
+const POOLS_REMOVED_FROM_TVL_CALCULATION = [
+  {
+    address: "URVE4HCAEMFXEU5QWKN7W4BTLX724GYKMP675WKXZJUTNOLTI7RRDKR4C4",
+    name: "ITVL / GTVL",
+    asset_1: {
+      id: "758204859",
+      unit_name: "GTVL"
+    },
+    asset_2: {
+      id: "758205935",
+      unit_name: "ITVL"
+    }
+  },
+  {
+    address: "T352SECERNX4CZANVE5EBKNAJ2TNUMQFM3MOCTX5BVLEYBRUYIKZGO7MMM",
+    name: "GTVL2 / ITVL",
+    asset_1: {
+      id: "758205935",
+      unit_name: "ITVL"
+    },
+    asset_2: {
+      id: "764075427",
+      unit_name: "GTVL2"
+    }
+  }
+];
+
+const ADDRESS_OF_POOLS_REMOVED_FROM_TVL = new Set(
+  POOLS_REMOVED_FROM_TVL_CALCULATION.map((pool) => pool.address)
+);
+
+const ASSETS_OF_POOLS_REMOVED_FROM_TVL = new Set(
+  POOLS_REMOVED_FROM_TVL_CALCULATION.flatMap((pool) => [
+    Number(pool.asset_1.id),
+    Number(pool.asset_2.id)
+  ])
+);
+/* eslint-enable no-magic-numbers */
+
 export {
   CACHED_ASSETS,
   ALGO_ASSET_LIST_ITEM_DATA,
@@ -61,5 +101,7 @@ export {
   USDC_ASSET,
   POOL_CONSTITUENT_ASSET_MIN_TOTAL_SUPPLY,
   ZERO_CLAWBACK_ADDRESS,
-  DEFAULT_VERIFIED_ASSETS
+  DEFAULT_VERIFIED_ASSETS,
+  ADDRESS_OF_POOLS_REMOVED_FROM_TVL,
+  ASSETS_OF_POOLS_REMOVED_FROM_TVL
 };

@@ -320,12 +320,12 @@ function getMinRequiredBalanceToSwap({
 }) {
   const assetInAmount = Number(determineSwapAmounts(swapFormState).assetInAmount);
 
-  if (!assetInAmount || !swapFormState.assetIn.asset) {
+  if (!assetInAmount || !swapFormState.assetIn.asset || !swapFormState.quote) {
     return 0;
   }
 
   const platformFeeAmount = getPlatformFeeAmount({
-    assetInAmount: convertToBaseUnits(swapFormState.assetIn.asset.decimals, assetInAmount)
+    assetInAmount: getAssetInFromSwapQuote(swapFormState.quote).amount
   });
 
   let balance = convertToBaseUnits(

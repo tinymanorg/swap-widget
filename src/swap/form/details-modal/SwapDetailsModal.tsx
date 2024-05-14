@@ -119,7 +119,7 @@ function SwapDetailsModal({isOpen, onClose, asyncProcessState}: SwapDetailsModal
             />
 
             <SwapDetailsModalDetailRow
-              title={"Service fee"}
+              title={"Platform fee"}
               tooltipContent={`${platformName} charges a service fee of ${
                 platformFeePercentage || 0
               }% from each swap made with the swap widget.`}

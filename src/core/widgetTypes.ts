@@ -83,7 +83,9 @@ export enum SwapWidgetSearchParamKey {
   /** The account which the platform fee will be paid to. It is required if ` `PLATFORM_FEE_PERCENTAGE` is provided */
   PLATFORM_FEE_ACCOUNT = "platformFeeAccount",
 
-  PLATFORM_NAME = "platformName"
+  PLATFORM_NAME = "platformName",
+
+  SELECTABLE_ASSETS = "selectableAssets"
 }
 
 export interface SwapWidgetThemeColorVariables {

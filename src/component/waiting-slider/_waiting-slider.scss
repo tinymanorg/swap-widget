@@ -1,0 +1,65 @@
+.waiting-slider {
+  position: relative;
+
+  height: 6px;
+
+  overflow: hidden;
+
+  border-radius: 30px;
+
+  // SAFARI fix: border-radius and overflow together wasn't working properly
+  transform: translate3d(0, 0, 0);
+}
+
+.waiting-slider__track {
+  width: 50%;
+  height: 100%;
+
+  border-radius: 30px;
+
+  animation: waiting-slider-animation 2.5s cubic-bezier(0.84, 0.02, 0.64, 0.87) infinite;
+}
+
+.waiting-slider--full {
+  width: 100%;
+}
+
+.waiting-slider--short {
+  width: 98px;
+
+  margin-bottom: 14px;
+
+  .waiting-slider__track {
+    animation-duration: 1.7s;
+  }
+}
+
+.waiting-slider--helper-blue {
+  background-color: rgba(var(--helper-blue-900-rgb), 0.2);
+
+  .waiting-slider__track {
+    background-color: var(--helper-blue);
+  }
+}
+
+.waiting-slider--gray-500 {
+  background-color: rgba(var(--gray-500-rgb), 0.2);
+
+  .waiting-slider__track {
+    background-color: var(--text-main);
+  }
+}
+
+@keyframes waiting-slider-animation {
+  0% {
+    transform: translateX(-75%);
+  }
+
+  50% {
+    transform: translateX(175%);
+  }
+
+  100% {
+    transform: translateX(-75%);
+  }
+}

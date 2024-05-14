@@ -1,0 +1,36 @@
+@import "../../core/ui/style/typography/_typography-mixins.scss";
+
+.search-input {
+  background-color: var(--layer-4);
+  border: none;
+
+  ::placeholder {
+    color: var(--text-gray);
+  }
+
+  .input {
+    @include typography--body();
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    text-transform: none;
+  }
+
+  &:focus-within {
+    outline: 1px solid var(--border-default);
+    box-shadow: var(--shadow-100);
+
+    .search-icon {
+      path,
+      rect {
+        fill: var(--text-gray-lighter);
+      }
+
+      circle {
+        stroke: var(--text-gray-lighter);
+      }
+    }
+  }
+}
