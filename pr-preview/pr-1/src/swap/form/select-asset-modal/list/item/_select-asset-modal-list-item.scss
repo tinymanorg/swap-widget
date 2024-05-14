@@ -1,0 +1,28 @@
+.select-asset-modal-list-item {
+  .list-item__click-wrapper {
+    display: flex;
+    justify-content: space-between;
+
+    width: 100%;
+
+    padding: 18px 28px;
+
+    border-top: 1px solid var(--border-default);
+
+    .check-icon {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      box-shadow: var(--default-box-shadow);
+    }
+  }
+
+  &:last-of-type {
+    .list-item__click-wrapper {
+      border-bottom: 1px solid var(--border-default);
+    }
+  }
+}

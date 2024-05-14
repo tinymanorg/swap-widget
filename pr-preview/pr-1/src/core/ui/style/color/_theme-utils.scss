@@ -1,0 +1,17 @@
+@import "theme";
+
+.light-theme {
+  @each $name, $color in $light-theme-map {
+    --#{$name}: #{$color};
+  }
+
+  color-scheme: light;
+}
+
+.dark-theme {
+  @each $name, $color in $dark-theme-map {
+    --#{$name}: #{$color};
+  }
+
+  color-scheme: dark;
+}

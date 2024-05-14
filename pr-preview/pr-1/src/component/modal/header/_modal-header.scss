@@ -1,0 +1,32 @@
+@import "../../../core/ui/style/media-queries";
+
+.modal-header {
+  position: relative;
+
+  .go-back-button {
+    margin-bottom: unset;
+  }
+
+  .go-back-button__button {
+    width: 32px;
+    height: 32px;
+
+    margin-right: unset;
+  }
+}
+
+.modal-header__close-button {
+  padding: 4px;
+
+  &.button {
+    background-color: transparent;
+  }
+}
+
+@include for-small-screens() {
+  .modal-header {
+    .modal-header__title {
+      line-height: 24px;
+    }
+  }
+}

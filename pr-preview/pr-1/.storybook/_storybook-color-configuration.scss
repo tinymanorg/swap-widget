@@ -1,0 +1,25 @@
+@import "../src/core/ui/style/color/theme.scss";
+@import "../src/core/ui/style/override/override.scss";
+
+:root {
+  @each $name, $color in $light-theme-map {
+    --#{$name}: #{$color};
+  }
+
+  color-scheme: light;
+
+  background-color: var(--container-bg);
+
+  --global-lime: #f2fe67;
+  --global-black: #000000;
+  --global-white: #ffffff;
+
+  --default-border-radius: 12px;
+
+  --widget-bg: #a056ff;
+  --header-button-bg: #8346d1;
+  --header-button-text: #ffffff;
+  --header-title: #ffffff;
+  --container-button-bg: #2cbca2;
+  --container-button-text: #ffffff;
+}

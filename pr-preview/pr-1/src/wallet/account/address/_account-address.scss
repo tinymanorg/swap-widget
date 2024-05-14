@@ -1,0 +1,20 @@
+.account-address {
+  align-items: flex-start;
+  gap: 2px;
+
+  text-transform: none;
+}
+
+.account-address__separator.line--vertical {
+  height: 26px;
+}
+
+.account-address__clipboard-button {
+  width: auto;
+
+  padding: unset;
+
+  .clipboard-button__content {
+    gap: 16px;
+  }
+}

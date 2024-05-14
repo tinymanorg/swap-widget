@@ -1,0 +1,14 @@
+.line {
+  --line-size: 1px;
+  --line-margin: 16px;
+  --line-bg-color: var(--border-default);
+
+  display: block;
+
+  width: 100%;
+  height: var(--line-size);
+
+  margin: var(--line-margin) 0;
+
+  background-color: var(--line-bg-color);
+}

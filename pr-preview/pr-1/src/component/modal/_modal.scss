@@ -1,0 +1,66 @@
+@import "../../core/ui/style/media-queries";
+
+:root {
+  --modal-z-index: 3;
+  --modal-transition-duration: 0.2s;
+}
+
+#modal-root {
+  position: relative;
+  z-index: var(--modal-z-index);
+}
+
+.ReactModal__Overlay {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  width: 100%;
+  max-width: var(--widget-width);
+  height: var(--widget-height);
+
+  overflow: hidden;
+
+  background-color: var(--overlay);
+  border-radius: var(--container-border-radius);
+  opacity: 0;
+
+  transition: opacity var(--modal-transition-duration) ease-in-out;
+}
+
+.ReactModal__Overlay--after-open {
+  opacity: 1;
+}
+
+.ReactModal__Overlay--before-close {
+  opacity: 0;
+}
+
+.modal {
+  position: relative;
+
+  // Substract margin-top and margin-bottom values to position the modal correctly
+  top: calc(100% - 8px);
+  left: 0;
+
+  overflow: auto;
+
+  margin: 4px;
+  padding-bottom: 24px;
+
+  background-color: var(--container-bg);
+  border-radius: 20px;
+
+  transform: translate(0, -100%);
+  transition: transform 0.02s;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.modal-content {
+  padding: 19px 24px;
+}

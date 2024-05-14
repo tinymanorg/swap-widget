@@ -1,0 +1,22 @@
+.badge {
+  width: max-content;
+
+  padding: 3px 6px;
+
+  border-radius: 50px;
+}
+
+.badge--default {
+  color: var(--text-gray-lighter);
+  background-color: transparent;
+  border: 1px solid var(--border-default);
+}
+
+$available-colors: helper-blue helper-peace helper-danger helper-neutral;
+
+@each $color in $available-colors {
+  .badge--#{$color} {
+    color: var(--#{$color});
+    background-color: var(--#{$color}-lighter);
+  }
+}

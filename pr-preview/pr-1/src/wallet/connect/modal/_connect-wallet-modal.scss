@@ -1,0 +1,66 @@
+.connect-wallet-modal {
+  .modal-header {
+    padding: 24px;
+  }
+}
+
+.connect-wallet-modal__wallet-select-view {
+  gap: 16px;
+}
+
+.connect-wallet-modal__available-wallet {
+  gap: 14px;
+
+  padding: 0 24px;
+
+  .list-item__click-wrapper {
+    span {
+      position: relative;
+
+      margin-left: 16px;
+
+      &:after {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+
+        width: 100%;
+        height: 1px;
+
+        background-color: var(--text-gray);
+
+        content: "";
+      }
+    }
+
+    &:hover {
+      background-color: transparent;
+    }
+  }
+}
+
+.connect-wallet-modal__available-wallet--wallet-connect {
+  margin-top: 8px;
+  padding: 24px 24px 0;
+
+  border-top: 1px solid var(--border-default);
+
+  .connect-wallet-modal__available-wallet__title {
+    line-height: 1;
+  }
+
+  .connect-wallet-modal__available-wallet__description {
+    margin-top: 16px;
+  }
+}
+
+.connect-wallet-modal__available-wallet__logo {
+  width: 32px;
+  height: 32px;
+
+  margin-right: 16px;
+}
+
+.connect-wallet-modal__available-wallet__description {
+  max-width: 85%;
+}

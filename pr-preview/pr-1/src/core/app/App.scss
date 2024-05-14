@@ -1,0 +1,25 @@
+:root {
+  --widget-height: 440px;
+  --widget-width: 415px;
+}
+
+.widget {
+  position: relative;
+
+  width: 100%;
+  max-width: var(--widget-width);
+
+  height: var(--widget-height);
+
+  padding: 8px;
+
+  background: var(--widget-bg);
+
+  border-radius: var(--container-border-radius);
+
+  text-align: center;
+}
+
+body {
+  background-color: var(--iframe-bg);
+}
