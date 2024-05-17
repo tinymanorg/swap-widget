@@ -5,17 +5,19 @@ import {Fragment, useState} from "react";
 import {AccountInformationData} from "@tinymanorg/tinyman-js-sdk";
 
 import peraWalletManager from "../../../core/integrations/pera-wallet/PeraWalletManager";
-import useWalletConnectUpdateHandler from "../../../core/integrations/wallet-connect/useWalletConnectUpdateHandler";
-import walletConnectManager from "../../../core/integrations/wallet-connect/WalletConnect.manager";
 import {AppStateAccountData} from "../../account/accountTypes";
 import useDisconnectAccount from "../../account/useDisconnectAccount";
 import SelectAccountModal from "../../select-account-modal/SelectAccountModal";
-import {useWalletContextDispatch} from "../../util/context/WalletContext.utils";
+import {
+  useWalletContext,
+  useWalletContextDispatch
+} from "../../util/context/WalletContext.utils";
 import {
   fetchAccounts,
   isDeflyWallet,
   isMobileWallet,
   isPeraWallet,
+  isWalletConnect,
   mapAccountsToAppStateAccounts
 } from "../../util/walletUtils";
 import ConnectWalletModal from "../modal/ConnectWalletModal";
@@ -27,6 +29,7 @@ import {SwapWidgetSearchParamKey} from "../../../core/widgetTypes";
 import TooltipContent from "../../../component/tooltip/content/TooltipContent";
 import {getParentUrlFromSearchParams} from "../../../core/widgetUtils";
 import Typography from "../../../component/typography/Typography";
+import walletConnectManager2 from "../../../core/integrations/wallet-connect/walletConnectV2";
 
 interface ConnectWalletButtonProps {
   children?: React.ReactNode;
@@ -39,11 +42,11 @@ function ConnectWalletButton({
   isDisabled,
   children = "Connect to a wallet"
 }: ConnectWalletButtonProps) {
-  const dispatch = useWalletContextDispatch();
-  const onWalletConnectSessionUpdate = useWalletConnectUpdateHandler(dispatch);
   const [isConnectWalletModalOpen, setConnectWalletModalVisibility] = useState(false);
   const [isSelectAccountModalOpen, setSelectAccountModalVisibility] = useState(false);
   const walletContextDispatch = useWalletContextDispatch();
+  const {walletType: selectedWalletType} = useWalletContext();
+
   const disconnectAccount = useDisconnectAccount();
 
   const searchParams = new URLSearchParams(document.location.search);
@@ -145,6 +148,10 @@ function ConnectWalletButton({
         type: "SET_ACCOUNT",
         account: accounts[0]
       });
+
+      if (isWalletConnect(walletType)) {
+        window.location.reload();
+      }
     } else {
       setSelectAccountModalVisibility(true);
     }
@@ -152,10 +159,14 @@ function ConnectWalletButton({
 
   function closeSelectAccountModal() {
     setSelectAccountModalVisibility(false);
+
+    if (isWalletConnect(selectedWalletType)) {
+      window.location.reload();
+    }
   }
 
   async function connectViaWalletConnect(
-    walletType: Extract<WalletType, "pera-wallet" | WalletType.WalletConnect>
+    walletType: Extract<WalletType, "pera-wallet" | "wallet-connect" | "defly-wallet">
   ) {
     closeConnectWalletModal();
     let accountsData: AccountInformationData[] = [];
@@ -171,10 +182,8 @@ function ConnectWalletButton({
         onDisconnect: disconnectAccount
       });
     } else {
-      accounts = await walletConnectManager.connect({
-        onDisconnect: disconnectAccount,
-        onSessionUpdate: onWalletConnectSessionUpdate
-      });
+      await walletConnectManager2.connect();
+      accounts = walletConnectManager2.getAccounts();
     }
 
     try {
@@ -182,10 +191,8 @@ function ConnectWalletButton({
     } catch (error) {
       if (isPeraWallet(walletType)) {
         peraWalletManager.disconnect();
-      } else if (isDeflyWallet(walletType)) {
-        deflyWalletManager.disconnect();
       } else {
-        walletConnectManager.disconnect();
+        walletConnectManager2.disconnect();
       }
       throw error;
     }

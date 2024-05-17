@@ -187,6 +187,7 @@ class WalletConnectManager {
         }
 
         const txnRequestParams: WalletConnectTransaction = {
+          // @ts-ignore Convert Transaction to string for backward compatibility
           txn: encodeUnsignedTransactionInBase64(txGroupDetail.txn)
         };
 

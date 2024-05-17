@@ -9,6 +9,7 @@ import {
   getSelectedAccountAddressFromWebStorage,
   getWalletAccountsFromWebStorage,
   getWalletTypeFromWebStorage,
+  handleDisconnectSuccessful,
   isPeraWallet,
   isValidWalletType,
   mapAccountsToAppStateAccounts,
@@ -23,6 +24,8 @@ import {WalletContextReducerAction} from "./WalletContext.types";
 import {fetchAndSetAccountData} from "./WalletContext.utils";
 import useAsyncProcess from "../../../core/network/async-process/useAsyncProcess";
 import {SwapWidgetSearchParamKey} from "../../../core/widgetTypes";
+import useWalletConnectUpdateHandler from "../../../core/integrations/wallet-connect/useWalletConnectUpdateHandler";
+import walletConnectManager2 from "../../../core/integrations/wallet-connect/walletConnectV2";
 
 const WalletContext = createContext<typeof initialWalletContextValue | undefined>(
   undefined
@@ -46,6 +49,7 @@ function WalletContextProvider({children}: WalletContextProviderProps) {
   const addressFromUrl = searchParams.get(SwapWidgetSearchParamKey.ACCOUNT_ADDRESS);
   const accountAddress = addressFromUrl || state.account?.address || null;
   const reconnectPeraWallet = useReconnectPeraWallet(dispatch);
+  const walletConnectUpdateHandler = useWalletConnectUpdateHandler(dispatch);
 
   useEffect(() => {
     runAsyncProcess(
@@ -119,6 +123,15 @@ function WalletContextProvider({children}: WalletContextProviderProps) {
       fetchAndSetAccountData(dispatch, accountAddress, 0);
     }
   }, ACCOUNT_DATA_POLLING_INTERVAL);
+
+  useEffect(() => {
+    (async () => {
+      await walletConnectManager2.initialize({
+        onDisconnectSuccessful: () => handleDisconnectSuccessful(dispatch),
+        onSessionUpdate: walletConnectUpdateHandler
+      });
+    })();
+  }, [walletConnectUpdateHandler]);
 
   return (
     <WalletContext.Provider value={state}>

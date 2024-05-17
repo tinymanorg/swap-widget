@@ -7,6 +7,7 @@ import webStorage, {STORED_KEYS} from "../../util/storage/webStorage";
 import {getAssetInformationById, isPoolToken} from "../../asset/util/assetUtils";
 import {AssetListItemData} from "../../asset/util/assetModels";
 import {WalletType} from "./walletTypes";
+import {WalletContextReducerAction} from "./context/WalletContext.types";
 
 function saveSelectedAccountAddressToWebStorage(address: string) {
   webStorage.local.setItem(STORED_KEYS.SELECTED_ACCOUNT_ADDRESS, address);
@@ -163,6 +164,16 @@ function fetchAccounts(accounts: string[]) {
   );
 }
 
+async function handleDisconnectSuccessful(
+  dispatch: React.Dispatch<WalletContextReducerAction>
+) {
+  dispatch({
+    type: "DISCONNECT"
+  });
+
+  await resetWalletItemsOnWebStorage();
+}
+
 export {
   fetchAccountAssetDetails,
   saveSelectedAccountAddressToWebStorage,
@@ -178,5 +189,6 @@ export {
   isMobileWallet,
   isValidWalletType,
   truncateAccountAddress,
-  fetchAccounts
+  fetchAccounts,
+  handleDisconnectSuccessful
 };

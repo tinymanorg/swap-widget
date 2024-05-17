@@ -10,9 +10,9 @@ import {
 import {WalletType} from "../../../wallet/util/walletTypes";
 import {algod} from "../algosdk/AlgodManager";
 import peraWalletManager from "../pera-wallet/PeraWalletManager";
-import walletConnectManager from "../wallet-connect/WalletConnect.manager";
 import deflyWalletManager from "../defly/DeflyWalletManager";
 import {PREFERRED_NETWORK} from "../../constants";
+import walletConnectManager2 from "../wallet-connect/walletConnectV2";
 
 async function getPoolInfoWithReserveDetail({
   asset1ID,
@@ -64,11 +64,11 @@ function initiateSignCeremony(
 ): Promise<Uint8Array[]> {
   switch (walletType) {
     case WalletType.PeraWallet: {
-      return peraWalletManager.signTransaction(txGroups, signerAddress || undefined);
+      return peraWalletManager.signTransaction(txGroups, signerAddress ?? undefined);
     }
 
     case WalletType.WalletConnect: {
-      return walletConnectManager.signTransaction(txGroups, signerAddress);
+      return walletConnectManager2.signTransaction(txGroups, signerAddress ?? undefined);
     }
 
     case WalletType.DeflyWallet: {
