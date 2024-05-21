@@ -1,15 +1,8 @@
 import {SupportedNetwork} from "@tinymanorg/tinyman-js-sdk";
-import {ProposalTypes} from "@walletconnect/types";
 import {CSSProperties} from "react";
 
-export const NODE_TOKEN = "";
-export const NODE_URL = "https://testnet-api.algonode.cloud";
-const theNum = 443;
-
-export const NODE_PORT = process.env.NEXT_PUBLIC_NODE_PORT || theNum;
 export const DEFAULT_PROJECT_ID = "02891dfdd550ef29118faa60cac06a25";
 export const DEFAULT_RELAY_URL = "wss://relay.walletconnect.com";
-export const DEFAULT_LOGGER = "debug";
 export const DEFAULT_APP_METADATA = {
   name: "Tinyman",
   description:
@@ -24,13 +17,6 @@ const ALGORAND_CHAINS: Record<SupportedNetwork, string> = {
   testnet: "algorand:SGO1GKSzyE7IEPItTxCByw9x8FmnrCDe"
 };
 const DEFAULT_CHAINS = [ALGORAND_CHAINS.mainnet, ALGORAND_CHAINS.testnet];
-const DEFAULT_REQUIRED_NAMESPACES: ProposalTypes.RequiredNamespaces = {
-  algorand: {
-    chains: DEFAULT_CHAINS,
-    methods: ["algo_signTxn"],
-    events: []
-  }
-};
 
 const FIREBLOCKS_WALLET_ID =
   "5864e2ced7c293ed18ac35e0db085c09ed567d67346ccb6f58a0327a75137489";
@@ -63,7 +49,6 @@ export {
   ALGORAND_CHAINS,
   DEFAULT_CHAINS,
   FIREBLOCKS_WALLET_ID,
-  DEFAULT_REQUIRED_NAMESPACES,
   WALLET_CONNECT_MODAL_CARD_STYLES,
   WALLET_CONNECT_MODAL_OVERLAY_STYLES,
   WALLET_CONNECT_MODAL_STYLES

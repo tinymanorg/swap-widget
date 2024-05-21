@@ -25,7 +25,7 @@ import {fetchAndSetAccountData} from "./WalletContext.utils";
 import useAsyncProcess from "../../../core/network/async-process/useAsyncProcess";
 import {SwapWidgetSearchParamKey} from "../../../core/widgetTypes";
 import useWalletConnectUpdateHandler from "../../../core/integrations/wallet-connect/useWalletConnectUpdateHandler";
-import walletConnectManager2 from "../../../core/integrations/wallet-connect/walletConnectV2";
+import walletConnectManager from "../../../core/integrations/wallet-connect/WalletConnect.manager";
 
 const WalletContext = createContext<typeof initialWalletContextValue | undefined>(
   undefined
@@ -126,7 +126,7 @@ function WalletContextProvider({children}: WalletContextProviderProps) {
 
   useEffect(() => {
     (async () => {
-      await walletConnectManager2.initialize({
+      await walletConnectManager.initialize({
         onDisconnectSuccessful: () => handleDisconnectSuccessful(dispatch),
         onSessionUpdate: walletConnectUpdateHandler
       });

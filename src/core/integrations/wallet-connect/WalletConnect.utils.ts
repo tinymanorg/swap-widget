@@ -8,11 +8,7 @@ import {
   WALLET_CONNECT_MODAL_STYLES
 } from "./WalletConnect.constants";
 
-function getWalletConnectBridge() {
-  return "https://wallet-connect-public.perawallet.app";
-}
-
-export function composeTransaction(
+function composeTransaction(
   transaction: WalletConnectTransaction,
   signerAddress?: string
 ) {
@@ -45,7 +41,7 @@ export function composeTransaction(
   return walletTransaction;
 }
 
-export function getSignTxnRequestParams(
+function getSignTxnRequestParams(
   txns: WalletConnectTransaction[] | WalletConnectTransaction[][],
   signerAddress?: string
 ) {
@@ -107,4 +103,4 @@ function setupWalletConnectObserver() {
   });
 }
 
-export {getWalletConnectBridge, setupWalletConnectObserver};
+export {setupWalletConnectObserver, getSignTxnRequestParams};

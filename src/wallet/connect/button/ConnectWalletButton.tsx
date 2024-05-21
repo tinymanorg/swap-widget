@@ -29,7 +29,7 @@ import {SwapWidgetSearchParamKey} from "../../../core/widgetTypes";
 import TooltipContent from "../../../component/tooltip/content/TooltipContent";
 import {getParentUrlFromSearchParams} from "../../../core/widgetUtils";
 import Typography from "../../../component/typography/Typography";
-import walletConnectManager2 from "../../../core/integrations/wallet-connect/walletConnectV2";
+import walletConnectManager from "../../../core/integrations/wallet-connect/WalletConnect.manager";
 
 interface ConnectWalletButtonProps {
   children?: React.ReactNode;
@@ -182,8 +182,8 @@ function ConnectWalletButton({
         onDisconnect: disconnectAccount
       });
     } else {
-      await walletConnectManager2.connect();
-      accounts = walletConnectManager2.getAccounts();
+      await walletConnectManager.connect();
+      accounts = walletConnectManager.getAccounts();
     }
 
     try {
@@ -192,7 +192,7 @@ function ConnectWalletButton({
       if (isPeraWallet(walletType)) {
         peraWalletManager.disconnect();
       } else {
-        walletConnectManager2.disconnect();
+        walletConnectManager.disconnect();
       }
       throw error;
     }

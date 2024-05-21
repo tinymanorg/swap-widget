@@ -12,7 +12,7 @@ import {algod} from "../algosdk/AlgodManager";
 import peraWalletManager from "../pera-wallet/PeraWalletManager";
 import deflyWalletManager from "../defly/DeflyWalletManager";
 import {PREFERRED_NETWORK} from "../../constants";
-import walletConnectManager2 from "../wallet-connect/walletConnectV2";
+import walletConnectManager from "../wallet-connect/WalletConnect.manager";
 
 async function getPoolInfoWithReserveDetail({
   asset1ID,
@@ -68,7 +68,7 @@ function initiateSignCeremony(
     }
 
     case WalletType.WalletConnect: {
-      return walletConnectManager2.signTransaction(txGroups, signerAddress ?? undefined);
+      return walletConnectManager.signTransaction(txGroups, signerAddress ?? undefined);
     }
 
     case WalletType.DeflyWallet: {

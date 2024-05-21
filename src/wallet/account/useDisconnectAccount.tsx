@@ -13,7 +13,7 @@ import {
   isPeraWallet,
   isWalletConnect
 } from "../util/walletUtils";
-import walletConnectManager2 from "../../core/integrations/wallet-connect/walletConnectV2";
+import walletConnectManager from "../../core/integrations/wallet-connect/WalletConnect.manager";
 
 function useDisconnectAccount() {
   const walletContextDispatch = useWalletContextDispatch();
@@ -51,7 +51,7 @@ async function disconnectAccount({
     if (isPeraWallet(storedWalletType) && peraWalletManager.isConnected) {
       await peraWalletManager.disconnect();
     } else if (isWalletConnect(storedWalletType)) {
-      await walletConnectManager2.disconnect();
+      await walletConnectManager.disconnect();
     }
   } catch (error: any) {
     console.error(error);
