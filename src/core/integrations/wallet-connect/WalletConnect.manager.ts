@@ -12,6 +12,7 @@ import {
   DEFAULT_CHAINS,
   DEFAULT_PROJECT_ID,
   DEFAULT_RELAY_URL,
+  DEFAULT_REQUIRED_NAMESPACES,
   FIREBLOCKS_WALLET_ID
 } from "./WalletConnect.constants";
 import {base64ToUint8Array} from "../../util/blob/blobUtils";
@@ -106,6 +107,12 @@ class WalletConnectManager {
 
       await onDisconnectSuccessful();
     });
+
+    this.client.on("session_expire", async () => {
+      this.reset();
+
+      await onDisconnectSuccessful();
+    });
   }
 
   private reset() {
@@ -119,13 +126,7 @@ class WalletConnectManager {
 
     try {
       const {uri, approval} = await this.client.connect({
-        requiredNamespaces: {
-          algorand: {
-            chains: [this.chainId],
-            methods: ["algo_signTxn"],
-            events: []
-          }
-        }
+        requiredNamespaces: DEFAULT_REQUIRED_NAMESPACES
       });
 
       if (uri) {
@@ -164,10 +165,14 @@ class WalletConnectManager {
           });
     }
 
-    // Extract accounts from all namespaces
-    const allAccounts = Object.values(filteredSession.namespaces)
-      .map((namespace) => namespace.accounts)
-      .flat();
+    // Extract accounts from all namespaces and remove duplicates
+    const allAccounts = [
+      ...new Set(
+        Object.values(filteredSession.namespaces)
+          .map((namespace) => namespace.accounts)
+          .flat()
+      )
+    ];
 
     return allAccounts;
   }

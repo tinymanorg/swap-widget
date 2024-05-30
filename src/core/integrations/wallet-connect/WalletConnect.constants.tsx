@@ -1,7 +1,8 @@
 import {SupportedNetwork} from "@tinymanorg/tinyman-js-sdk";
 import {CSSProperties} from "react";
+import {ProposalTypes} from "@walletconnect/types";
 
-export const DEFAULT_PROJECT_ID = "02891dfdd550ef29118faa60cac06a25";
+export const DEFAULT_PROJECT_ID = "9f201803598eb75e94bca27f66152866";
 export const DEFAULT_RELAY_URL = "wss://relay.walletconnect.com";
 export const DEFAULT_APP_METADATA = {
   name: "Tinyman",
@@ -45,11 +46,20 @@ const WALLET_CONNECT_MODAL_CARD_STYLES: CSSProperties = {
   borderRadius: "var(--container-border-radius)"
 };
 
+const DEFAULT_REQUIRED_NAMESPACES: ProposalTypes.RequiredNamespaces = {
+  algorand: {
+    chains: DEFAULT_CHAINS,
+    methods: ["algo_signTxn"],
+    events: []
+  }
+};
+
 export {
   ALGORAND_CHAINS,
   DEFAULT_CHAINS,
   FIREBLOCKS_WALLET_ID,
   WALLET_CONNECT_MODAL_CARD_STYLES,
   WALLET_CONNECT_MODAL_OVERLAY_STYLES,
-  WALLET_CONNECT_MODAL_STYLES
+  WALLET_CONNECT_MODAL_STYLES,
+  DEFAULT_REQUIRED_NAMESPACES
 };
