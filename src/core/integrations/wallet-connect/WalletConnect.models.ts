@@ -1,5 +1,7 @@
 // reference: https://github.com/jasonpaulos/algorand-walletconnect-example-dapp/blob/algorand/src/helpers/types.ts
 
+import {Transaction} from "algosdk";
+
 /**
  * Options for creating and using a multisignature account.
  */
@@ -27,7 +29,7 @@ export interface WalletConnectTransaction {
    * Base64 encoding of the canonical msgpack encoding of a
    * Transaction.
    */
-  txn: string;
+  txn: Transaction;
 
   /**
    * Optional authorized address used to sign the transaction when
@@ -50,6 +52,35 @@ export interface WalletConnectTransaction {
    */
   message?: string;
 }
+
+export interface WalletTransaction {
+  txn: string;
+  authAddr?: string;
+  msig?: WalletConnectMultisigMetadata;
+  signers?: string[];
+  message?: string;
+}
+
+export type TxnType = "pay" | "keyreg" | "acfg" | "axfer" | "afrz" | "appl" | "stpf";
+
+export type DecodedTransaction = {
+  amt: number;
+  fee: number;
+  fv: number;
+  gen: string;
+  gh: Uint8Array;
+  grp: Uint8Array;
+  lv: number;
+  note: Uint8Array;
+  rcv: Uint8Array;
+  snd: Uint8Array;
+  type: TxnType;
+};
+
+export type DecodedSignedTransaction = {
+  sig: Uint8Array;
+  txn: DecodedTransaction;
+};
 
 export interface WalletConnectConnectorEventPayload {
   event: "connect" | "session_update" | "disconnect";

@@ -12,9 +12,11 @@ import {setupDeflyConnectObserver} from "./core/integrations/defly/DeflyWallet.u
 import {AssetPriceContextProvider} from "./asset/price/context/AssetPriceContext";
 import {AssetIconContextProvider} from "./asset/icon/context/AssetIconContext";
 import {VerifiedAssetsContextProvider} from "./asset/verified/context/VerifiedAssetsContext";
+import {setupWalletConnectObserver} from "./core/integrations/wallet-connect/WalletConnect.utils";
 
 setupPeraConnectObserver();
 setupDeflyConnectObserver();
+setupWalletConnectObserver();
 
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 

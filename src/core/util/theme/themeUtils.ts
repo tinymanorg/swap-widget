@@ -45,19 +45,19 @@ function getPreferredNetwork(): NetworkToggleValue {
 function initThemeVariables() {
   const variables = getThemeVarsFromUrl();
 
-  const isUserPrefersDarkTheme = window.matchMedia(
+  const doesUserPreferDarkTheme = window.matchMedia(
     "(prefers-color-scheme: dark)"
   ).matches;
 
   document.body.classList.toggle(
     "light-theme",
     variables?.theme === SwapWidgetAppTheme.Light ||
-      (!variables?.theme && !isUserPrefersDarkTheme)
+      (!variables?.theme && !doesUserPreferDarkTheme)
   );
   document.body.classList.toggle(
     "dark-theme",
     variables?.theme === SwapWidgetAppTheme.Dark ||
-      (!variables?.theme && isUserPrefersDarkTheme)
+      (!variables?.theme && doesUserPreferDarkTheme)
   );
 
   initWidgetBorderRadiusSizeVariables(variables?.borderRadiusSize);
@@ -73,6 +73,12 @@ function initThemeVariables() {
       )
     );
   }
+}
+
+function getPreferredTheme() {
+  const variables = getThemeVarsFromUrl();
+
+  return variables?.theme;
 }
 
 function initWidgetBorderRadiusSizeVariables(
@@ -94,4 +100,4 @@ function initThemeColorVariables(variables: SwapWidgetThemeColorVariables) {
   });
 }
 
-export {getThemeVarsFromUrl, initThemeVariables, getPreferredNetwork};
+export {getThemeVarsFromUrl, initThemeVariables, getPreferredNetwork, getPreferredTheme};

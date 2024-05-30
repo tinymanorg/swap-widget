@@ -1,7 +1,6 @@
 import {useCallback} from "react";
 
 import peraWalletManager from "../../core/integrations/pera-wallet/PeraWalletManager";
-import walletConnectManager from "../../core/integrations/wallet-connect/WalletConnect.manager";
 import {WalletContextReducerAction} from "../util/context/WalletContext.types";
 import {
   useSelectedWalletType,
@@ -10,10 +9,11 @@ import {
 import {WalletType} from "../util/walletTypes";
 import {
   getWalletTypeFromWebStorage,
+  handleDisconnectSuccessful,
   isPeraWallet,
-  isWalletConnect,
-  resetWalletItemsOnWebStorage
+  isWalletConnect
 } from "../util/walletUtils";
+import walletConnectManager from "../../core/integrations/wallet-connect/WalletConnect.manager";
 
 function useDisconnectAccount() {
   const walletContextDispatch = useWalletContextDispatch();
@@ -50,10 +50,7 @@ async function disconnectAccount({
 
     if (isPeraWallet(storedWalletType) && peraWalletManager.isConnected) {
       await peraWalletManager.disconnect();
-    } else if (
-      isWalletConnect(storedWalletType) &&
-      walletConnectManager.connector?.connected
-    ) {
+    } else if (isWalletConnect(storedWalletType)) {
       await walletConnectManager.disconnect();
     }
   } catch (error: any) {
@@ -65,11 +62,7 @@ async function disconnectAccount({
   }
 
   try {
-    await resetWalletItemsOnWebStorage();
-
-    dispatch({
-      type: "DISCONNECT"
-    });
+    handleDisconnectSuccessful(dispatch);
   } catch (error: any) {
     console.error(error);
     if (shouldIgnoreErrors) {

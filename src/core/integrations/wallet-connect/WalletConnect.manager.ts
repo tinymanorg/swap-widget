@@ -1,235 +1,225 @@
+/* eslint-disable no-magic-numbers */
+import Client from "@walletconnect/sign-client";
+import {PairingTypes, SessionTypes} from "@walletconnect/types";
+import {Web3Modal} from "@web3modal/standalone";
+import {getAppMetadata, getSdkError} from "@walletconnect/utils";
 import {formatJsonRpcRequest} from "@json-rpc-tools/utils";
-import WalletConnect from "@walletconnect/client";
-import QRCodeModal from "algorand-walletconnect-qrcode-modal";
-import {SignerTransaction} from "@tinymanorg/tinyman-js-sdk";
+import {SignerTransaction, SupportedNetwork} from "@tinymanorg/tinyman-js-sdk";
 
-import WalletConnectError from "./WalletConnect.error";
-import {encodeUnsignedTransactionInBase64} from "../../util/transaction/transactionUtils";
-import {base64ToUint8Array} from "../../util/blob/blobUtils";
-import {getWalletConnectBridge} from "./WalletConnect.utils";
 import {
-  WalletConnectConnectorEventPayload,
-  WalletConnectTransaction
-} from "./WalletConnect.models";
-import {getChainId} from "../algosdk/algodHelpers";
+  ALGORAND_CHAINS,
+  DEFAULT_APP_METADATA,
+  DEFAULT_CHAINS,
+  DEFAULT_PROJECT_ID,
+  DEFAULT_RELAY_URL,
+  DEFAULT_REQUIRED_NAMESPACES,
+  FIREBLOCKS_WALLET_ID
+} from "./WalletConnect.constants";
+import {base64ToUint8Array} from "../../util/blob/blobUtils";
+import {getSignTxnRequestParams} from "./WalletConnect.utils";
+import {PREFERRED_NETWORK} from "../../constants";
+import {getPreferredTheme} from "../../util/theme/themeUtils";
+import {SwapWidgetAppTheme} from "../../widgetTypes";
 
 class WalletConnectManager {
-  bridge: string;
-  connector: WalletConnect | null;
+  private client: Client | undefined = undefined;
+  private session: SessionTypes.Struct | undefined;
+  public pairings: PairingTypes.Struct[] = [];
+  private web3Modal: Web3Modal = new Web3Modal({
+    projectId: DEFAULT_PROJECT_ID,
+    themeMode: getPreferredTheme() === SwapWidgetAppTheme.Dark ? "dark" : "light",
+    walletConnectVersion: 2,
+    explorerRecommendedWalletIds: [FIREBLOCKS_WALLET_ID]
+  });
 
-  constructor() {
-    this.bridge = getWalletConnectBridge();
-    this.connector = null;
+  chainId: string;
+
+  constructor(network: SupportedNetwork) {
+    this.chainId = ALGORAND_CHAINS[network];
   }
 
-  updateBridge() {
-    this.bridge = getWalletConnectBridge();
-  }
-
-  connect(eventListeners: {
-    onSessionUpdate: (promise: Promise<string[]>) => void;
-    onDisconnect: (promise: Promise<null>) => void;
-  }) {
-    return new Promise<string[]>(async (resolve, reject) => {
-      try {
-        // check if already connected and kill session first before creating a new one.
-        // This is to kill the last session and make sure user start from scratch whenever `.connect()` method is called.
-        if (this.connector?.connected) {
-          await this.connector.killSession();
-        }
-
-        // Create Connector instance
-        this.connector = new WalletConnect({
-          bridge: this.bridge,
-          qrcodeModal: QRCodeModal
-        });
-
-        await this.connector.createSession({
-          chainId: getChainId()
-        });
-
-        // set up event listeners
-        this.connector.on(
-          "connect",
-          (error, payload: WalletConnectConnectorEventPayload) => {
-            if (error) {
-              reject(error);
-            }
-
-            resolve(payload.params[0]?.accounts || []);
-          }
-        );
-        this.setUpEventListeners(eventListeners);
-      } catch (error: any) {
-        reject(
-          new WalletConnectError(
-            {
-              type: "SESSION_CONNECT",
-              detail: error
-            },
-            error.message || "There was an error when connecting via WalletConnect"
-          )
-        );
-      }
-    });
-  }
-
-  reconnectSession(eventListeners: {
-    onSessionUpdate: (promise: Promise<string[]>) => void;
-    onDisconnect: (promise: Promise<null>) => void;
-  }) {
-    return new Promise<null>((resolve, reject) => {
-      try {
-        if (!this.connector) {
-          this.connector = new WalletConnect({
-            bridge: this.bridge,
-            qrcodeModal: QRCodeModal
-          });
-        }
-
-        this.setUpEventListeners(eventListeners);
-        resolve(null);
-      } catch (error: any) {
-        this.disconnect();
-        reject(
-          new WalletConnectError(
-            {
-              type: "SESSION_RECONNECT",
-              detail: error
-            },
-            error.message || "There was an error while reconnecting via Wallet Connect"
-          )
-        );
-      }
-    });
-  }
-
-  disconnect() {
-    const killPromise = this.connector?.killSession();
-
-    killPromise?.then(() => {
-      this.connector = null;
-    });
-
-    return killPromise;
-  }
-
-  setUpEventListeners({
-    onSessionUpdate,
-    onDisconnect
+  async initialize({
+    onDisconnectSuccessful,
+    onSessionUpdate
   }: {
-    onSessionUpdate: (promise: Promise<string[]>) => void;
-    onDisconnect: (promise: Promise<null>) => void;
+    onDisconnectSuccessful: () => Promise<void>;
+    onSessionUpdate: (accountAddresses: string[]) => Promise<void>;
   }) {
-    if (!this.connector) {
-      return;
+    try {
+      this.client = await Client.init({
+        relayUrl: DEFAULT_RELAY_URL,
+        projectId: DEFAULT_PROJECT_ID,
+        metadata: getAppMetadata() || DEFAULT_APP_METADATA
+      });
+
+      await this.subscribeToEvents({onDisconnectSuccessful, onSessionUpdate});
+      await this.checkPersistedState();
+    } catch (error) {
+      console.error("Failed to initialize WalletConnect:", error);
+      throw error;
+    }
+  }
+
+  private async checkPersistedState() {
+    if (!this.client) {
+      throw new Error("WalletConnect is not initialized");
+    }
+    if (this.client.session.length) {
+      const lastKeyIndex = this.client.session.keys.length - 1;
+      const restoredSession = this.client.session.get(
+        this.client.session.keys[lastKeyIndex]
+      );
+
+      await this.onSessionConnected(restoredSession);
+    }
+  }
+
+  private onSessionConnected(session: SessionTypes.Struct) {
+    const updatedSession: SessionTypes.Struct = {...session};
+
+    this.session = updatedSession;
+  }
+
+  subscribeToEvents({
+    onDisconnectSuccessful,
+    onSessionUpdate
+  }: {
+    onDisconnectSuccessful: () => Promise<void>;
+    onSessionUpdate: (accountAddresses: string[]) => Promise<void>;
+  }) {
+    if (!this.client) {
+      throw new Error("WalletConnect is not initialized");
     }
 
-    this.connector.on(
-      "session_update",
-      (error, payload: WalletConnectConnectorEventPayload) => {
-        return onSessionUpdate(
-          new Promise((resolve, reject) => {
-            if (error) {
-              reject(
-                new WalletConnectError(
-                  {
-                    type: "SESSION_UPDATE",
-                    detail: error
-                  },
-                  error.message ||
-                    "There was an error when updating the Wallet Connect session"
-                )
-              );
-            }
+    this.client.on("session_update", async ({topic, params}) => {
+      const updatedSession: SessionTypes.Struct = {
+        ...this.client!.session.get(topic),
+        namespaces: params.namespaces
+      };
 
-            resolve(payload.params[0]?.accounts || []);
-          })
-        );
-      }
-    );
+      this.onSessionConnected(updatedSession);
 
-    this.connector.on("disconnect", (error, _payload) => {
-      return onDisconnect(
-        new Promise((resolve, reject) => {
-          if (error) {
-            reject(
-              new WalletConnectError(
-                {
-                  type: "SESSION_DISCONNECT",
-                  detail: error
-                },
-                error.message || "Failed to disconnect from the Wallet Connect session"
-              )
-            );
-          }
-          resolve(null);
-          this.connector = null;
-        })
-      );
+      await onSessionUpdate(params.namespaces.algorand.accounts);
+    });
+
+    this.client.on("session_delete", async () => {
+      this.reset();
+
+      await onDisconnectSuccessful();
+    });
+
+    this.client.on("session_expire", async () => {
+      this.reset();
+
+      await onDisconnectSuccessful();
     });
   }
 
-  signTransaction(
-    txGroups: SignerTransaction[][],
-    signerAddress: null | string
-  ): Promise<Uint8Array[]> {
-    if (!this.connector) {
-      throw new Error("WalletConnect was not initialized correctly.");
+  private reset() {
+    this.session = undefined;
+  }
+
+  async connect() {
+    if (!this.client) {
+      throw new Error("WalletConnect is not initialized");
     }
 
-    const signTxnRequestParams = txGroups.flatMap((txGroup) =>
-      txGroup.map<WalletConnectTransaction>((txGroupDetail) => {
-        let signers: WalletConnectTransaction["signers"];
-
-        if (signerAddress && !(txGroupDetail.signers || []).includes(signerAddress)) {
-          signers = [];
-        }
-
-        const txnRequestParams: WalletConnectTransaction = {
-          txn: encodeUnsignedTransactionInBase64(txGroupDetail.txn)
-        };
-
-        if (Array.isArray(signers)) {
-          txnRequestParams.signers = signers;
-        }
-
-        return txnRequestParams;
-      })
-    );
-
-    const formattedSignTxnRequest = formatJsonRpcRequest("algo_signTxn", [
-      signTxnRequestParams
-    ]);
-
-    return this.connector
-      .sendCustomRequest(formattedSignTxnRequest)
-      .then((response: (string | null | Uint8Array)[]): Uint8Array[] => {
-        // We send the full txn group to the mobile wallet.
-        // Therefore, we first filter out txns that were not signed by the wallet.
-        // These are received as `null`.
-        const nonNullResponse = response.filter(Boolean) as (string | number[])[];
-
-        // android returns a response Uint8Array[]
-        // ios returns base64String[]
-        return typeof nonNullResponse[0] === "string"
-          ? (nonNullResponse as string[]).map(base64ToUint8Array)
-          : (nonNullResponse as number[][]).map((item) => Uint8Array.from(item));
-      })
-      .catch((error) => {
-        return Promise.reject(
-          new WalletConnectError(
-            {
-              type: "SIGN_TRANSACTIONS",
-              detail: error
-            },
-            error.message || "Failed to sign transaction"
-          )
-        );
+    try {
+      const {uri, approval} = await this.client.connect({
+        requiredNamespaces: DEFAULT_REQUIRED_NAMESPACES
       });
+
+      if (uri) {
+        this.web3Modal.openModal({
+          uri,
+          standaloneChains: [this.chainId]
+        });
+      }
+      this.pairings = this.client.pairing.getAll({active: true});
+      const session = await approval();
+
+      this.onSessionConnected(session);
+    } catch (error) {
+      console.error("Failed to connect:", error);
+      throw error;
+    } finally {
+      this.web3Modal.closeModal();
+    }
+  }
+
+  getAccounts(): string[] {
+    if (!this.session || !this.session.namespaces) {
+      return [];
+    }
+    // to filter duplicate accounts from chains you're not requesting
+    const filteredSession = {...this.session};
+
+    if (filteredSession.namespaces.algorand) {
+      filteredSession.namespaces.algorand.accounts =
+        filteredSession.namespaces.algorand.accounts
+          .filter((account) => DEFAULT_CHAINS.some((chain) => account.startsWith(chain)))
+          .map((account) => {
+            const parts = account.split(":");
+
+            return parts[parts.length - 1];
+          });
+    }
+
+    // Extract accounts from all namespaces and remove duplicates
+    const allAccounts = [
+      ...new Set(
+        Object.values(filteredSession.namespaces)
+          .map((namespace) => namespace.accounts)
+          .flat()
+      )
+    ];
+
+    return allAccounts;
+  }
+
+  async disconnect() {
+    if (this.client === undefined || this.session === undefined) {
+      throw new Error("WalletConnect is not initialized or not connected");
+    }
+
+    try {
+      await this.client.disconnect({
+        topic: this.session.topic,
+        reason: getSdkError("USER_DISCONNECTED")
+      });
+      this.reset();
+    } catch (error) {
+      console.error("SignClient.disconnect failed:", error);
+      throw error;
+    }
+  }
+
+  async signTransaction(txGroups: SignerTransaction[][], signerAddress?: string) {
+    try {
+      if (!this.client || !this.session)
+        throw new Error("WalletConnect is not initialized or not connected");
+
+      const signTxnParams = getSignTxnRequestParams(txGroups, signerAddress);
+      const request = formatJsonRpcRequest("algo_signTxn", [signTxnParams]);
+      const response: Array<string | number[]> = await this.client
+        .request({
+          chainId: this.chainId,
+          topic: this.session.topic,
+          request
+        })
+        .then((res) => (res as Array<string | number[]>).filter(Boolean));
+
+      return typeof response[0] === "string"
+        ? (response as string[]).map(base64ToUint8Array)
+        : (response as number[][]).map((item) => Uint8Array.from(item));
+    } catch (error: any) {
+      console.error("Transaction failed");
+
+      throw error;
+    }
   }
 }
 
-const walletConnectManager = new WalletConnectManager();
+const walletConnectManager = new WalletConnectManager(PREFERRED_NETWORK);
 
 export default walletConnectManager;
