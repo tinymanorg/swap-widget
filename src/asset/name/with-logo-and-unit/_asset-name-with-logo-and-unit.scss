@@ -1,0 +1,15 @@
+.asset-name-with-logo-and-unit {
+  overflow: hidden;
+
+  .asset-logo {
+    margin-right: 12px;
+  }
+}
+
+.asset-name-with-logo-and-unit__name-and-unit {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+
+  overflow: hidden;
+}

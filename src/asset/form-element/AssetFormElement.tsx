@@ -1,11 +1,13 @@
 /* eslint-disable complexity */
+import {ReactComponent as TokenIcon} from "../../core/ui/icon/Token.svg";
+import {ReactComponent as MoreIcon} from "../../core/ui/icon/More.svg";
 
 import "./_asset-form-element.scss";
 
 import {convertFromBaseUnits} from "@tinymanorg/tinyman-js-sdk";
 import classNames from "classnames";
 import {FormField, NumberInput, NumberInputProps} from "@hipo/react-ui-toolkit";
-import {useRef} from "react";
+import {Fragment, useRef} from "react";
 
 import DollarValue from "../../component/dollar-value/DollarValue";
 import {formatNumber, isFiniteNumber} from "../../core/util/number/numberUtils";
@@ -19,7 +21,9 @@ import {MAX_AMOUNT_VALUE} from "./AssetFormElement.constants";
 import {useSelectedAccount} from "../../wallet/util/context/WalletContext.utils";
 import {SimpleAsset} from "../util/assetModels";
 import Typography, {TypographyProps} from "../../component/typography/Typography";
+import Button from "../../component/button/Button";
 import AssetNameWithLogo from "../name/with-logo/AssetNameWithLogo";
+import {getSelectableAssetsFromSearchParams} from "../../core/widgetUtils";
 
 interface AssetFormElementProps {
   asset: SimpleAsset | null;
@@ -33,16 +37,25 @@ interface AssetFormElementProps {
   typography?: TypographyProps<"button">["variant"];
   customClassName?: string;
   hasError?: boolean;
+  onBrowseToSelectAssetView?: VoidFunction;
 }
 
 function AssetFormElement({
   asset,
   inputProps,
   customClassName,
-  hasError
+  hasError,
+  onBrowseToSelectAssetView,
+  typography
 }: AssetFormElementProps) {
   const assetBalanceElementRef = useRef<HTMLDivElement>();
   const assetUnitAndIdElementRef = useRef<HTMLDivElement>();
+
+  const selectableAssets = getSelectableAssetsFromSearchParams();
+  const isAssetChangeDisabled =
+    typeof onBrowseToSelectAssetView !== "function" ||
+    !selectableAssets ||
+    selectableAssets.length === 0;
 
   const selectedAccount = useSelectedAccount();
   const priceData = useAssetPrices();
@@ -66,7 +79,7 @@ function AssetFormElement({
             className={
               "is-vertically-centered has-space-between asset-form-element__asset-info"
             }>
-            <AssetNameWithLogo asset={asset} />
+            {renderAssetInfo()}
 
             <Typography
               ref={assetUnitAndIdElementRef}
@@ -170,6 +183,44 @@ function AssetFormElement({
         "asset-form-element__asset-unit-and-id--is-hidden"
       );
     }
+  }
+
+  function renderAssetInfo() {
+    const AssetInfo = asset ? (
+      <Fragment>
+        <AssetNameWithLogo asset={asset} />
+      </Fragment>
+    ) : (
+      <div className={"typography--body is-bold-text is-vertically-centered"}>
+        <span
+          className={
+            "is-centered asset-form-element__select-asset-view-button__token-icon"
+          }>
+          <TokenIcon />
+        </span>
+
+        {"Select an asset"}
+      </div>
+    );
+
+    return isAssetChangeDisabled ? (
+      renderReadOnlyAssetInfo(AssetInfo)
+    ) : (
+      <Button
+        customClassName={classNames("asset-form-element__select-asset-view-button", {
+          "asset-form-element__select-asset-view-button--is-unselected": !asset
+        })}
+        typography={typography}
+        onClick={onBrowseToSelectAssetView}>
+        {AssetInfo}
+
+        <MoreIcon />
+      </Button>
+    );
+  }
+
+  function renderReadOnlyAssetInfo(assetInfo: React.ReactNode) {
+    return <div className={"asset-form-element__asset-info-container"}>{assetInfo}</div>;
   }
 
   function handleBlur() {

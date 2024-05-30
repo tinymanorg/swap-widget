@@ -8,6 +8,7 @@ import {
 
 import {algod} from "../../core/integrations/algosdk/AlgodManager";
 import {
+  ASSETS_OF_POOLS_REMOVED_FROM_TVL,
   CACHED_ASSETS,
   POOL_CONSTITUENT_ASSET_MIN_TOTAL_SUPPLY,
   USDC_ASSET,
@@ -396,6 +397,10 @@ function createPairNameFromConstituents(
   )}`;
 }
 
+function isNonLiquidAsset(asset: Pick<Asset, "id">) {
+  return ASSETS_OF_POOLS_REMOVED_FROM_TVL.has(Number(asset.id));
+}
+
 export {
   isALGO,
   getAssetId,
@@ -417,5 +422,6 @@ export {
   getAssetPlaceholderLogo,
   orderByAssetId,
   getAssetUnitDisplayName,
-  createPairNameFromConstituents
+  createPairNameFromConstituents,
+  isNonLiquidAsset
 };

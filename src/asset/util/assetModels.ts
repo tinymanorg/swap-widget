@@ -53,6 +53,17 @@ interface PeraLabeledAsset {
 
 type VerifiedAssets = Record<string, PeraLabeledAsset | undefined>;
 
+type ListAssetRequestParams = ListRequestParams & {
+  is_pool_member?: boolean;
+  with_statistics?: boolean;
+  verified_only?: boolean;
+  is_stable?: boolean;
+  is_wrapped?: boolean;
+  include_v2_pools?: boolean;
+  is_folks_lending_asset?: boolean;
+  ids?: number[];
+};
+
 export type {
   PlainAsset,
   SimpleAsset,
@@ -62,5 +73,6 @@ export type {
   CurrentAssetPrices,
   AssetIconsJSON,
   PeraLabeledAsset,
-  VerifiedAssets
+  VerifiedAssets,
+  ListAssetRequestParams
 };

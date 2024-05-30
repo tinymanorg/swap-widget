@@ -2,6 +2,10 @@
 @import "../../core/ui/style/media-queries";
 
 body {
+  .MuiTooltip-popper {
+    z-index: calc(var(--modal-z-index) - 1);
+  }
+
   .MuiTooltip-tooltip {
     width: auto;
     max-width: 420px;

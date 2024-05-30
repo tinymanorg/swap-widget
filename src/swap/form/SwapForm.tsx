@@ -2,6 +2,8 @@ import {ReactComponent as FlipIcon} from "../../core/ui/icon/Flip.svg";
 
 import "./_swap-form.scss";
 
+import {useState} from "react";
+
 import Form from "../../component/form/Form";
 import {useSwapFormState, useSwapFormDispatch} from "./context/SwapFormContext";
 import {
@@ -26,6 +28,8 @@ import SwapPriceDetails from "./price-details/SwapPriceDetails";
 import {useFetchAndSaveQuote} from "./util/hook/swapQuoteHooks";
 import SwapButton from "../../component/swap-button/SwapButton";
 import Typography from "../../component/typography/Typography";
+import SelectAssetModal from "./select-asset-modal/SelectAssetModal";
+import {AssetListItemData} from "../../asset/util/assetModels";
 
 function SwapForm() {
   const state = useSwapFormState();
@@ -55,6 +59,10 @@ function SwapForm() {
     fetchAndSaveQuoteAsyncState.error
   );
 
+  const [selectAssetModalView, setsSelectAssetModalView] = useState<
+    null | "select-asset-in" | "select-asset-out"
+  >(null);
+
   return (
     <Form customClassName={"is-flex-column swap-form"}>
       <AssetFormElement
@@ -67,6 +75,7 @@ function SwapForm() {
         }}
         typography={"body"}
         asset={assetIn || generateAlgoAssetListItemData(selectedAccount)}
+        onBrowseToSelectAssetView={handleBrowseToSelectAssetView("asset-in")}
         hasError={
           Boolean(selectedAccount) && !fundSufficiencyInfo.assetInBalance.hasEnough
         }
@@ -87,6 +96,7 @@ function SwapForm() {
           value: assetOutAmount,
           "aria-describedby": "swap-form-error"
         }}
+        onBrowseToSelectAssetView={handleBrowseToSelectAssetView("asset-out")}
         typography={"body"}
         asset={assetOut}
       />
@@ -100,6 +110,15 @@ function SwapForm() {
 
           <ConnectWalletButton />
         </>
+      )}
+
+      {selectAssetModalView && (
+        <SelectAssetModal
+          isOpen={true}
+          onClose={handleCloseSelectAssetView}
+          onSelect={handleSelectAsset}
+          assetsToFilterOut={getAssetsToFilterOut()}
+        />
       )}
 
       {!hasEnteredAmount && hasConnectedWallet && (
@@ -135,6 +154,38 @@ function SwapForm() {
       name: name as SwapFormTextFieldNames,
       value
     });
+  }
+
+  function handleSelectAsset(asset: AssetListItemData) {
+    dispatch({
+      type: "SET_SWAP_FORM_ASSETS",
+      assetIn: selectAssetModalView === "select-asset-in" ? asset : state.assetIn.asset,
+      assetOut: selectAssetModalView === "select-asset-out" ? asset : state.assetOut.asset
+    });
+
+    handleCloseSelectAssetView();
+  }
+
+  function handleCloseSelectAssetView() {
+    setsSelectAssetModalView(null);
+  }
+
+  function handleBrowseToSelectAssetView(forWhichPair: "asset-in" | "asset-out") {
+    return () => {
+      setsSelectAssetModalView(
+        forWhichPair === "asset-in" ? "select-asset-in" : "select-asset-out"
+      );
+    };
+  }
+
+  function getAssetsToFilterOut() {
+    if (selectAssetModalView === "select-asset-in" && assetOut?.id) {
+      return [assetOut.id];
+    } else if (selectAssetModalView === "select-asset-out" && assetIn?.id) {
+      return [assetIn.id];
+    }
+
+    return undefined;
   }
 
   function handleFlipAssetOrder() {

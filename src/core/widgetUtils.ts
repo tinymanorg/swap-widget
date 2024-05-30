@@ -21,6 +21,17 @@ function getParentUrlFromSearchParams(): string | undefined {
   return parentUrl;
 }
 
+function getSelectableAssetsFromSearchParams(): number[] | undefined {
+  const searchParams = new URLSearchParams(document.location.search);
+  const selectableAssets = searchParams.get(SwapWidgetSearchParamKey.SELECTABLE_ASSETS);
+
+  if (selectableAssets) {
+    return JSON.parse(selectableAssets);
+  }
+
+  return undefined;
+}
+
 function sendMessageToParentApp(
   data: SwapWidgetToApplicationMessage,
   parentUrlOrigin: string | undefined
@@ -60,7 +71,7 @@ async function getPlatformFeeError(assetIn: number, assetOut: number) {
 
   if (isAnyOfThePlatformFeeParamsProvided) {
     if (platformFeeAccount && !algosdk.isValidAddress(platformFeeAccount)) {
-      return new Error("Service fee account address is not valid");
+      return new Error("Platform fee account address is not valid");
     }
 
     if (
@@ -68,19 +79,17 @@ async function getPlatformFeeError(assetIn: number, assetOut: number) {
       platformFeePercentage > MAXIMUM_PLATFORM_FEE_PERCENTAGE
     ) {
       return new Error(
-        `Service fee percentage must be a positive number less than or equal to ${MAXIMUM_PLATFORM_FEE_PERCENTAGE}`
+        `Platform fee percentage must be a positive number less than or equal to ${MAXIMUM_PLATFORM_FEE_PERCENTAGE}`
       );
     }
 
-    //  Make sure only 1 decimal point is provided at most for the service fee percentage
+    //  Make sure only 1 decimal point is provided at most for the platform fee percentage
     if (platformFeePercentage.toString().split(".")[1]?.length > 1) {
-      return new Error("Service fee percentage must have at most 1 decimal point");
+      return new Error("Platform fee percentage must have at most 1 decimal point");
     }
 
     if (!platformFeePercentage || !platformFeeAccount) {
-      return new Error(
-        "Service fee percentage and service fee account must be provided together"
-      );
+      return new Error("Platform fee ratio and account must be provided together");
     }
 
     try {
@@ -88,15 +97,15 @@ async function getPlatformFeeError(assetIn: number, assetOut: number) {
       const accountAssets = await fetchAccountAssetDetails(accountInfo);
 
       if (!hasAlreadyOptedIntoAsset(accountAssets, assetIn)) {
-        return new Error("Service fee account is not opted-in to input asset");
+        return new Error("Platform fee account is not opted-in to asset in");
       }
 
       if (!hasAlreadyOptedIntoAsset(accountAssets, assetOut)) {
-        return new Error("Service fee account is not opted-in to output asset");
+        return new Error("Platform fee account is not opted-in to asset out");
       }
     } catch (error) {
       return new Error(
-        "An error occured while trying to fetch assets of the service fee account."
+        "An error occured while trying to fetch assets of the platform fee account."
       );
     }
   }
@@ -109,5 +118,6 @@ export {
   sendMessageToParentApp,
   getPlatformFeePercentage,
   getPlatformFeeError,
-  getPlatformName
+  getPlatformName,
+  getSelectableAssetsFromSearchParams
 };
