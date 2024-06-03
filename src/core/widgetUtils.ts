@@ -26,7 +26,7 @@ function getSelectableAssetsFromSearchParams(): number[] | undefined {
   const selectableAssets = searchParams.get(SwapWidgetSearchParamKey.SELECTABLE_ASSETS);
 
   if (selectableAssets) {
-    return JSON.parse(selectableAssets);
+    return selectableAssets.split(",").map((assetId) => parseInt(assetId, 10));
   }
 
   return undefined;
