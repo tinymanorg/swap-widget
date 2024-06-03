@@ -24,9 +24,19 @@ function getParentUrlFromSearchParams(): string | undefined {
 function getSelectableAssetsFromSearchParams(): number[] | undefined {
   const searchParams = new URLSearchParams(document.location.search);
   const selectableAssets = searchParams.get(SwapWidgetSearchParamKey.SELECTABLE_ASSETS);
+  const [assetInIDFromSearchParams, assetOutIDFromSearchParams] = [
+    searchParams.get(SwapWidgetSearchParamKey.ASSET_IN),
+    searchParams.get(SwapWidgetSearchParamKey.ASSET_OUT)
+  ];
 
   if (selectableAssets) {
-    return selectableAssets.split(",").map((assetId) => parseInt(assetId, 10));
+    return [
+      ...new Set([
+        Number(assetInIDFromSearchParams),
+        Number(assetOutIDFromSearchParams),
+        ...selectableAssets.split(",").map(Number)
+      ])
+    ];
   }
 
   return undefined;
