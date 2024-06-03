@@ -1,7 +1,8 @@
 {
   "files": {
-    "main.css": "/swap-widget/static/css/main.4dfd7740.css",
-    "main.js": "/swap-widget/static/js/main.e38305cd.js",
+    "main.css": "/swap-widget/static/css/main.cfea6191.css",
+    "main.js": "/swap-widget/static/js/main.b405f77a.js",
+    "static/js/132.52567e8f.chunk.js": "/swap-widget/static/js/132.52567e8f.chunk.js",
     "static/media/Tiny-ExtraBold.ttf": "/swap-widget/static/media/Tiny-ExtraBold.43728ffcf249815a922c.ttf",
     "static/media/Tiny-Bold.ttf": "/swap-widget/static/media/Tiny-Bold.f0fa88ba16d69e190319.ttf",
     "static/media/Tiny-SemiBold.ttf": "/swap-widget/static/media/Tiny-SemiBold.f215548d913e86c24e71.ttf",
@@ -15,7 +16,9 @@
     "static/media/PeraWalletLogo.svg": "/swap-widget/static/media/PeraWalletLogo.4a2273e06e53f6cf1bb12de6365f4a5d.svg",
     "index.html": "/swap-widget/index.html",
     "static/media/Suspicious.svg": "/swap-widget/static/media/Suspicious.140081d4274b4472dfe98084c027007f.svg",
+    "static/media/Search.svg": "/swap-widget/static/media/Search.681141f896e05be6c6215a0b99c0313b.svg",
     "static/media/Trusted.svg": "/swap-widget/static/media/Trusted.871073da5ca65025d623d07d4aad1c81.svg",
+    "static/media/Token.svg": "/swap-widget/static/media/Token.ea2424117658b7bcf27f742b71a448cf.svg",
     "static/media/MiniInformation.svg": "/swap-widget/static/media/MiniInformation.b3371bf6f470cdc2152d79e1a0a1918e.svg",
     "static/media/Information.svg": "/swap-widget/static/media/Information.8d9c64d94e0e070a485c9086ed5d30b9.svg",
     "static/media/Change.svg": "/swap-widget/static/media/Change.f72d48dbdb0c489ac7287b5cf518998b.svg",
@@ -24,17 +27,19 @@
     "static/media/Close.svg": "/swap-widget/static/media/Close.e3555c955ac869e0b2e2d4daeb1287d8.svg",
     "static/media/Flip.svg": "/swap-widget/static/media/Flip.be7c62ea4ee897ab43f791e6d884ce93.svg",
     "static/media/DeflyLogo.svg": "/swap-widget/static/media/DeflyLogo.b9188d21e53f058b599c7dc5936a8d1a.svg",
+    "static/media/Close_Thick.svg": "/swap-widget/static/media/Close_Thick.0e0d9e013d8d96e11d0869478063522a.svg",
     "static/media/ArrowRight.svg": "/swap-widget/static/media/ArrowRight.d5280c3e4b5441414678d2cf572228da.svg",
     "static/media/More.svg": "/swap-widget/static/media/More.73946ac5b6d04072adbf7e69cf0436d5.svg",
     "static/media/ArrowLeft.svg": "/swap-widget/static/media/ArrowLeft.9baaef9694f877e7049a57060328af4f.svg",
     "static/media/Tick.svg": "/swap-widget/static/media/Tick.91ea5b4341e27d483477b57da44edb83.svg",
     "static/media/Copy.svg": "/swap-widget/static/media/Copy.d1d49d4952607c5756bef7591514e6b9.svg",
     "static/media/CopyMini.svg": "/swap-widget/static/media/CopyMini.db9b4a892440b120061a9d5ff3793b35.svg",
-    "main.4dfd7740.css.map": "/swap-widget/static/css/main.4dfd7740.css.map",
-    "main.e38305cd.js.map": "/swap-widget/static/js/main.e38305cd.js.map"
+    "main.cfea6191.css.map": "/swap-widget/static/css/main.cfea6191.css.map",
+    "main.b405f77a.js.map": "/swap-widget/static/js/main.b405f77a.js.map",
+    "132.52567e8f.chunk.js.map": "/swap-widget/static/js/132.52567e8f.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.4dfd7740.css",
-    "static/js/main.e38305cd.js"
+    "static/css/main.cfea6191.css",
+    "static/js/main.b405f77a.js"
   ]
 }
