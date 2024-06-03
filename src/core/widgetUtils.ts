@@ -4,9 +4,10 @@ import {getAccountInformation} from "@tinymanorg/tinyman-js-sdk";
 import {MAXIMUM_PLATFORM_FEE_PERCENTAGE} from "./constants";
 import {isPositiveNumber, parseAsFloat} from "./util/number/numberUtils";
 import {SwapWidgetSearchParamKey, SwapWidgetToApplicationMessage} from "./widgetTypes";
-import {hasAlreadyOptedIntoAsset} from "../asset/util/assetUtils";
+import {hasAlreadyOptedIntoAsset, isValidAssetID} from "../asset/util/assetUtils";
 import {fetchAccountAssetDetails} from "../wallet/util/walletUtils";
 import {algod} from "./integrations/algosdk/AlgodManager";
+import {generateSwapFormAssetIDs} from "../swap/form/SwapForm.utils";
 
 /**
  * @returns the parent app url (decoded) from the URL search params, or `undefined` if there is none
@@ -24,19 +25,20 @@ function getParentUrlFromSearchParams(): string | undefined {
 function getSelectableAssetsFromSearchParams(): number[] | undefined {
   const searchParams = new URLSearchParams(document.location.search);
   const selectableAssets = searchParams.get(SwapWidgetSearchParamKey.SELECTABLE_ASSETS);
-  const [assetInIDFromSearchParams, assetOutIDFromSearchParams] = [
-    searchParams.get(SwapWidgetSearchParamKey.ASSET_IN),
-    searchParams.get(SwapWidgetSearchParamKey.ASSET_OUT)
-  ];
+  const {assetInID, assetOutID} = generateSwapFormAssetIDs();
 
   if (selectableAssets) {
-    return [
-      ...new Set([
-        Number(assetInIDFromSearchParams),
-        Number(assetOutIDFromSearchParams),
-        ...selectableAssets.split(",").map(Number)
-      ])
-    ];
+    const selectableAssetArray = selectableAssets.split(",").map(Number);
+
+    if (isValidAssetID(assetInID) && !selectableAssetArray.includes(assetInID)) {
+      selectableAssetArray.push(assetInID);
+    }
+
+    if (isValidAssetID(assetOutID) && !selectableAssetArray.includes(assetOutID)) {
+      selectableAssetArray.push(assetOutID);
+    }
+
+    return selectableAssetArray;
   }
 
   return undefined;
