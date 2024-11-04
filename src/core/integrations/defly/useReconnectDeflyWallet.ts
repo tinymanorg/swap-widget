@@ -5,6 +5,7 @@ import {WalletContextReducerAction} from "../../../wallet/util/context/WalletCon
 import {
   getSelectedAccountAddressFromWebStorage,
   getWalletTypeFromWebStorage,
+  handleDisconnectSuccessful,
   isDeflyWallet
 } from "../../../wallet/util/walletUtils";
 import deflyWalletManager from "./DeflyWalletManager";
@@ -20,7 +21,7 @@ function useReconnectDeflyWallet(dispatch: React.Dispatch<WalletContextReducerAc
     if (isDeflyWallet(storedWalletType) && storedAddress) {
       try {
         await deflyWalletManager.reconnectSessionAndSetupEventHandlers({
-          onDisconnect: () => disconnectAccount({dispatch})
+          onDisconnectSuccessful: () => handleDisconnectSuccessful(dispatch)
         });
       } catch (error) {
         disconnectAccount({dispatch});

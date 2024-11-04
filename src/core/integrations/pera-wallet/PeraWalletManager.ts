@@ -3,7 +3,7 @@ import {PeraWalletConnect} from "@perawallet/connect";
 import {getChainId} from "../algosdk/algodHelpers";
 
 interface PeraConnectEventHandlers {
-  onDisconnect: () => Promise<void>;
+  onDisconnectSuccessful: () => Promise<void>;
 }
 
 class PeraConnect extends PeraWalletConnect {
@@ -13,7 +13,8 @@ class PeraConnect extends PeraWalletConnect {
         .connect()
         .then((data) => {
           this.setupEventHandlers(handlers);
-          resolve(data);
+          //  Remove duplicate accounts
+          resolve([...new Set(data)]);
         })
         .catch((error) => {
           // https://github.com/perawallet/connect/blob/main/src/util/PeraWalletConnectError.ts
@@ -37,7 +38,7 @@ class PeraConnect extends PeraWalletConnect {
 
         // If the connector somehow disconnects (could be network issue), we reset the account data
         if (!this.isConnected) {
-          handlers.onDisconnect();
+          handlers.onDisconnectSuccessful();
         }
       })
       .catch((error) => {
@@ -47,11 +48,8 @@ class PeraConnect extends PeraWalletConnect {
     return promise;
   }
 
-  private setupEventHandlers({onDisconnect}: PeraConnectEventHandlers) {
-    this.connector?.on("disconnect", () => {
-      // For some reason, when we pass the `disconnectAccount` directly as the callback, it doesn't work
-      onDisconnect();
-    });
+  private setupEventHandlers({onDisconnectSuccessful}: PeraConnectEventHandlers) {
+    this.connector?.on("disconnect", onDisconnectSuccessful);
   }
 }
 

@@ -3,7 +3,7 @@ import {DeflyWalletConnect} from "@blockshake/defly-connect";
 import {getChainId} from "../algosdk/algodHelpers";
 
 interface DeflyConnectEventHandlers {
-  onDisconnect: () => Promise<void>;
+  onDisconnectSuccessful: () => Promise<void>;
 }
 
 class DeflyConnect extends DeflyWalletConnect {
@@ -35,7 +35,7 @@ class DeflyConnect extends DeflyWalletConnect {
 
         // If the connector somehow disconnects (could be network issue), we reset the account data
         if (!this.isConnected) {
-          handlers.onDisconnect();
+          handlers.onDisconnectSuccessful();
         }
       })
       .catch((error) => {
@@ -45,10 +45,10 @@ class DeflyConnect extends DeflyWalletConnect {
     return promise;
   }
 
-  private setupEventHandlers({onDisconnect}: DeflyConnectEventHandlers) {
+  private setupEventHandlers({onDisconnectSuccessful}: DeflyConnectEventHandlers) {
     this.connector?.on("disconnect", () => {
       // For some reason, when we pass the `disconnectAccount` directly as the callback, it doesn't work
-      onDisconnect();
+      onDisconnectSuccessful();
     });
   }
 }

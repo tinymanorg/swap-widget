@@ -5,6 +5,7 @@ import {WalletContextReducerAction} from "../../../wallet/util/context/WalletCon
 import {
   getSelectedAccountAddressFromWebStorage,
   getWalletTypeFromWebStorage,
+  handleDisconnectSuccessful,
   isPeraWallet
 } from "../../../wallet/util/walletUtils";
 import peraWalletManager from "../pera-wallet/PeraWalletManager";
@@ -22,7 +23,7 @@ function useReconnectPeraWallet(dispatch: React.Dispatch<WalletContextReducerAct
     if (isPeraWallet(storedWalletType) && storedAddress) {
       try {
         await peraWalletManager.reconnectSessionAndSetupEventHandlers({
-          onDisconnect: () => disconnectAccount({dispatch})
+          onDisconnectSuccessful: () => handleDisconnectSuccessful(dispatch)
         });
       } catch (error) {
         disconnectAccount({dispatch});

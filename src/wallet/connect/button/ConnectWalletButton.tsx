@@ -6,7 +6,6 @@ import {AccountInformationData} from "@tinymanorg/tinyman-js-sdk";
 
 import peraWalletManager from "../../../core/integrations/pera-wallet/PeraWalletManager";
 import {AppStateAccountData} from "../../account/accountTypes";
-import useDisconnectAccount from "../../account/useDisconnectAccount";
 import SelectAccountModal from "../../select-account-modal/SelectAccountModal";
 import {
   useWalletContext,
@@ -14,6 +13,7 @@ import {
 } from "../../util/context/WalletContext.utils";
 import {
   fetchAccounts,
+  handleDisconnectSuccessful,
   isDeflyWallet,
   isMobileWallet,
   isPeraWallet,
@@ -30,6 +30,7 @@ import TooltipContent from "../../../component/tooltip/content/TooltipContent";
 import {getParentUrlFromSearchParams} from "../../../core/widgetUtils";
 import Typography from "../../../component/typography/Typography";
 import walletConnectManager from "../../../core/integrations/wallet-connect/WalletConnect.manager";
+import useAsyncProcess from "../../../core/network/async-process/useAsyncProcess";
 
 interface ConnectWalletButtonProps {
   children?: React.ReactNode;
@@ -44,11 +45,12 @@ function ConnectWalletButton({
 }: ConnectWalletButtonProps) {
   const [isConnectWalletModalOpen, setConnectWalletModalVisibility] = useState(false);
   const [isSelectAccountModalOpen, setSelectAccountModalVisibility] = useState(false);
+  const {
+    state: connectThroughPeraDiscoverState,
+    runAsyncProcess: runConnectThroughPeraDiscoverAsyncProcess
+  } = useAsyncProcess();
   const walletContextDispatch = useWalletContextDispatch();
   const {walletType: selectedWalletType} = useWalletContext();
-
-  const disconnectAccount = useDisconnectAccount();
-
   const searchParams = new URLSearchParams(document.location.search);
   const shouldUseParentSigner =
     searchParams.get(SwapWidgetSearchParamKey.USE_PARENT_SIGNER) === "true";
@@ -58,9 +60,13 @@ function ConnectWalletButton({
     <Fragment>
       <ContainerButton
         aria-label={"Connect to a wallet"}
-        onClick={openConnectWalletModal}
+        onClick={handleConnectWallet}
         customClassName={classNames("connect-wallet-button", customClassName)}
         isDisabled={isDisabled || shouldUseParentSigner}
+        shouldDisplaySpinner={
+          connectThroughPeraDiscoverState.isRequestPending &&
+          peraWalletManager.isPeraDiscoverBrowser
+        }
         tooltipProps={
           shouldUseParentSigner
             ? {
@@ -107,6 +113,16 @@ function ConnectWalletButton({
       )}
     </Fragment>
   );
+
+  function handleConnectWallet() {
+    if (peraWalletManager.isPeraDiscoverBrowser) {
+      return runConnectThroughPeraDiscoverAsyncProcess(
+        connectWallet(WalletType.PeraWallet)
+      );
+    }
+
+    return openConnectWalletModal();
+  }
 
   function openConnectWalletModal() {
     setConnectWalletModalVisibility(true);
@@ -175,11 +191,11 @@ function ConnectWalletButton({
 
     if (isPeraWallet(walletType)) {
       accounts = await peraWalletManager.connectAndSetupEventHandlers({
-        onDisconnect: disconnectAccount
+        onDisconnectSuccessful: () => handleDisconnectSuccessful(walletContextDispatch)
       });
     } else if (isDeflyWallet(walletType)) {
       accounts = await deflyWalletManager.connectAndSetupEventHandlers({
-        onDisconnect: disconnectAccount
+        onDisconnectSuccessful: () => handleDisconnectSuccessful(walletContextDispatch)
       });
     } else {
       await walletConnectManager.connect();
