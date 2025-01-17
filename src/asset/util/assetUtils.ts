@@ -11,8 +11,7 @@ import {
   ASSETS_OF_POOLS_REMOVED_FROM_TVL,
   CACHED_ASSETS,
   POOL_CONSTITUENT_ASSET_MIN_TOTAL_SUPPLY,
-  USDC_ASSET,
-  ZERO_CLAWBACK_ADDRESS
+  USDC_ASSET
 } from "./assetConstants";
 import webStorage, {STORED_KEYS} from "../../util/storage/webStorage";
 import {
@@ -82,7 +81,7 @@ async function getAssetInformationById(
 
     const {asset} = await algod.indexer.lookupAssetByID(id).includeAll(true).do();
 
-    const unitName = asset.params["unit-name"] || "";
+    const unitName = asset.params.unitName || "";
     const assetData: SimpleAsset = {
       id: `${asset.index}`,
       decimals: Number(asset.params.decimals),
@@ -91,17 +90,16 @@ async function getAssetInformationById(
       unit_name: unitName,
       url: "",
       total_amount: String(asset.params.total),
-      clawback_address:
-        asset.params.clawback === ZERO_CLAWBACK_ADDRESS ? "" : asset.params.clawback
+      clawback_address: asset.params.clawback ?? ""
     };
 
     CACHED_ASSETS[`${id}`] = {
       asset: assetData,
-      isDeleted: asset.deleted
+      isDeleted: asset.deleted ?? false
     };
     webStorage.local.setItem(STORED_KEYS.TINYMAN_CACHED_ASSETS, CACHED_ASSETS);
 
-    return {asset: assetData, isDeleted: asset.deleted};
+    return {asset: assetData, isDeleted: asset.deleted ?? false};
   } catch (error: any) {
     throw new Error(error?.message || "Failed to fetch asset information");
   }
@@ -123,10 +121,10 @@ function isValidAssetID(id: unknown): id is number {
 function getAssetBalance(
   account: AccountInformationData | null,
   assetID: number
-): number {
+): bigint {
   return isALGO(assetID)
-    ? account?.amount || 0
-    : account?.assets.find((asset) => asset["asset-id"] === assetID)?.amount || 0;
+    ? account?.amount || 0n
+    : account?.assets.find((asset) => asset.assetId === BigInt(assetID))?.amount || 0n;
 }
 
 function generateAlgoAssetListItemData(
@@ -134,7 +132,7 @@ function generateAlgoAssetListItemData(
 ): AssetListItemData {
   return {
     ...ALGO_ASSET,
-    balance: account?.amount || 0
+    balance: account?.amount || 0n
   };
 }
 
@@ -289,7 +287,7 @@ function mapAssetToAssetListItemData(
     if (isALGO(assetId)) {
       data = {
         ...asset,
-        balance: account?.amount || 0
+        balance: account?.amount || 0n
       };
     } else {
       const accountAsset = findAssetWithinAccount(account, accountAssets, assetId);

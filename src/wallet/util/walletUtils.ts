@@ -65,16 +65,16 @@ async function fetchAccountAssetDetails(
     const prospectiveAssets = await Promise.all(
       account.assets.map<Promise<AssetListItemData | null>>(async (asset) => {
         try {
-          if (SKIPPED_ASSETS_CACHE.includes(asset["asset-id"])) {
+          if (SKIPPED_ASSETS_CACHE.includes(Number(asset.assetId))) {
             return null;
           }
 
           const {asset: assetInfo, isDeleted} = await getAssetInformationById(
-            asset["asset-id"]
+            Number(asset.assetId)
           );
 
           if (isDeleted) {
-            SKIPPED_ASSETS_CACHE.push(asset["asset-id"]);
+            SKIPPED_ASSETS_CACHE.push(Number(asset.assetId));
             return null;
           }
 

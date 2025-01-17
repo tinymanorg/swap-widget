@@ -23,15 +23,8 @@ type Asset = SimpleAsset & {
   last_week_volume_in_usd?: string;
 };
 
-interface AccountAsset {
-  amount: number;
-  "asset-id": number;
-  creator: string;
-  "is-frozen": boolean;
-}
-
 type AssetListItemData = Asset & {
-  balance: null | number;
+  balance: null | bigint;
 };
 
 interface AssetPrice {
@@ -68,7 +61,6 @@ export type {
   PlainAsset,
   SimpleAsset,
   Asset,
-  AccountAsset,
   AssetListItemData,
   CurrentAssetPrices,
   AssetIconsJSON,

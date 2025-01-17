@@ -1,4 +1,10 @@
+@import "../../../core/ui/style/media-queries";
+
 .swap-price-details {
+  display: flex;
+
+  height: 32px;
+
   margin: auto 20px;
 }
 
@@ -16,8 +22,31 @@
 
 .swap-price-details__loading {
   position: relative;
+
+  align-items: flex-end;
 }
 
 .swap-price-details__view-details-button {
   gap: 4px;
+
+  white-space: nowrap;
+}
+
+.swap-price-details__success {
+  gap: 8px;
+
+  width: 100%;
+}
+
+@include for-screens-smaller-than-widget() {
+  .swap-price-details {
+    height: 64px;
+
+    margin-bottom: 20px;
+  }
+
+  .swap-price-details__success {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
