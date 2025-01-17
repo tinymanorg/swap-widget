@@ -27,7 +27,9 @@ function WalletAccountListItem({account, onSelect}: WalletAccountListItemProps) 
   const {state: accountAssetDetailsAsyncProcessState, runAsyncProcess} =
     useAsyncProcess();
   const balance =
-    typeof account?.amount === "number" ? algosdk.microalgosToAlgos(account.amount) : 0;
+    typeof account?.amount === "bigint"
+      ? algosdk.microalgosToAlgos(Number(account.amount))
+      : 0;
 
   return (
     <ListItem

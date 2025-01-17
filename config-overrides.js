@@ -7,7 +7,8 @@ module.exports = function override(config) {
   Object.assign(fallback, {
     crypto: require.resolve("crypto-browserify"),
     stream: require.resolve("stream-browserify"),
-    buffer: require.resolve("buffer/")
+    buffer: require.resolve("buffer/"),
+    'process/browser': require.resolve('process/browser')
   });
   config.resolve.fallback = fallback;
 

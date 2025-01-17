@@ -7,14 +7,15 @@ import {
   getAssetOutFromSwapQuote
 } from "@tinymanorg/tinyman-js-sdk";
 import {Fragment, useState} from "react";
+import classNames from "classnames";
 
-import {useSwapFormState} from "../context/SwapFormContext";
-import PoolPriceInfo from "../../../pool/price-info/PoolPriceInfo";
+import Button from "../../../component/button/Button";
 import Spinner from "../../../component/spinner/Spinner";
 import Typography from "../../../component/typography/Typography";
-import Button from "../../../component/button/Button";
-import SwapDetailsModal from "../details-modal/SwapDetailsModal";
 import {AsyncProcessState} from "../../../core/network/async-process/asyncProcessTypes";
+import PoolPriceInfo from "../../../pool/price-info/PoolPriceInfo";
+import {useSwapFormState} from "../context/SwapFormContext";
+import SwapDetailsModal from "../details-modal/SwapDetailsModal";
 
 interface SwapPriceDetailsProps {
   asyncProcessState: AsyncProcessState;
@@ -54,7 +55,12 @@ function SwapPriceDetails({asyncProcessState}: SwapPriceDetailsProps) {
         );
       } else if (quote) {
         content = (
-          <div className={"is-vertically-centered has-space-between"}>
+          <div
+            className={classNames(
+              "is-vertically-centered",
+              "has-space-between",
+              "swap-price-details__success"
+            )}>
             <PoolPriceInfo
               customClassName={"swap-price-details__price-info-button"}
               asset_1={assetIn}
@@ -66,9 +72,11 @@ function SwapPriceDetails({asyncProcessState}: SwapPriceDetailsProps) {
             <Button
               onClick={openSwapPriceDetailsModal}
               typography={"body"}
-              customClassName={
-                "is-medium-text is-vertically-centered swap-price-details__view-details-button"
-              }
+              customClassName={classNames(
+                "is-medium-text",
+                "is-vertically-centered",
+                "swap-price-details__view-details-button"
+              )}
               size={"small"}>
               {"View details"}
 

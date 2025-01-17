@@ -34,8 +34,8 @@ function walletContextReducer(
         nextAccountAddress &&
         currentSelectedAccount?.address === nextAccountAddress &&
         currentSelectedAccount?.amount === nextAccount?.amount &&
-        currentSelectedAccount?.["amount-without-pending-rewards"] ===
-          nextAccount?.["amount-without-pending-rewards"]
+        currentSelectedAccount?.amountWithoutPendingRewards ===
+          nextAccount?.amountWithoutPendingRewards
       ) {
         break;
       }
@@ -65,13 +65,14 @@ function walletContextReducer(
       const assetId = getAssetId(assetToAdd);
 
       const assets: AppStateAccountData["assets"] = [
-        ...(state.account?.assets || []).filter((asset) => asset["asset-id"] !== assetId),
+        ...(state.account?.assets || []).filter(
+          (asset) => Number(asset.assetId) !== assetId
+        ),
         {
-          "asset-id": assetId,
-          amount: assetToAdd.balance || 0,
+          assetId: BigInt(assetId),
+          amount: assetToAdd.balance || 0n,
           // These two properties are not used so its okay to hardcode them here
-          "is-frozen": false,
-          creator: ""
+          isFrozen: false
         }
       ];
 

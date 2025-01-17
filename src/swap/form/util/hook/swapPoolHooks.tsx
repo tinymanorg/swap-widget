@@ -1,5 +1,5 @@
 import {useCallback, useEffect} from "react";
-import {PoolReserves, V2PoolInfo, poolUtils} from "@tinymanorg/tinyman-js-sdk";
+import {V2PoolInfo, poolUtils} from "@tinymanorg/tinyman-js-sdk";
 
 import {getAssetId, isValidAssetID} from "../../../../asset/util/assetUtils";
 import {algod} from "../../../../core/integrations/algosdk/AlgodManager";
@@ -9,11 +9,6 @@ import {PREFERRED_NETWORK} from "../../../../core/constants";
 import {useSwapFormState} from "../../context/SwapFormContext";
 
 const SWAP_FORM_POOLS_FOR_PAIR_FETCH_INTERVAL = 15000;
-
-export interface SwapPoolData {
-  info: V2PoolInfo;
-  reserves: PoolReserves;
-}
 
 function useFetchSwapPool() {
   const {assetIn, assetOut} = useSwapFormState();
@@ -31,12 +26,8 @@ function useFetchSwapPool() {
         client: algod.client,
         network: PREFERRED_NETWORK
       });
-      const reserves = await poolUtils.v2.getPoolReserves(algod.client, pool);
 
-      return {
-        info: pool,
-        reserves
-      };
+      return pool;
     }
 
     throw new Error("Invalid asset IDs provided to fetch pool details for the swap");
@@ -50,7 +41,7 @@ function useSwapPool() {
     state: asyncState,
     runAsyncProcess,
     setState: setAsyncState
-  } = useAsyncProcess<SwapPoolData | null>();
+  } = useAsyncProcess<V2PoolInfo | null>();
   const {isReady} = useSwapFormState();
   const fetchSwapPool = useFetchSwapPool();
 

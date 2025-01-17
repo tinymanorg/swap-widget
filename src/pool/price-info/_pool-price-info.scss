@@ -5,6 +5,8 @@
 
   background: transparent;
 
+  white-space: nowrap;
+
   &.button--is-inactive:not(.button--is-pending) {
     background-color: transparent;
   }
