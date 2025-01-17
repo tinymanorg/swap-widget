@@ -1,8 +1,10 @@
 {
   "files": {
-    "main.css": "/swap-widget/static/css/main.601b2715.css",
-    "main.js": "/swap-widget/static/js/main.075b1ffa.js",
-    "static/js/132.52567e8f.chunk.js": "/swap-widget/static/js/132.52567e8f.chunk.js",
+    "main.css": "/swap-widget/static/css/main.87441c5f.css",
+    "main.js": "/swap-widget/static/js/main.1e09906b.js",
+    "static/js/256.da2f7c6e.chunk.js": "/swap-widget/static/js/256.da2f7c6e.chunk.js",
+    "static/js/132.d783fe4d.chunk.js": "/swap-widget/static/js/132.d783fe4d.chunk.js",
+    "static/js/723.049eed9a.chunk.js": "/swap-widget/static/js/723.049eed9a.chunk.js",
     "static/media/Tiny-ExtraBold.ttf": "/swap-widget/static/media/Tiny-ExtraBold.43728ffcf249815a922c.ttf",
     "static/media/Tiny-Bold.ttf": "/swap-widget/static/media/Tiny-Bold.f0fa88ba16d69e190319.ttf",
     "static/media/Tiny-SemiBold.ttf": "/swap-widget/static/media/Tiny-SemiBold.f215548d913e86c24e71.ttf",
@@ -15,6 +17,7 @@
     "static/media/WalletConnectLogo.svg": "/swap-widget/static/media/WalletConnectLogo.59897a62ce5e24807f6ce2b06672c237.svg",
     "static/media/PeraWalletLogo.svg": "/swap-widget/static/media/PeraWalletLogo.4a2273e06e53f6cf1bb12de6365f4a5d.svg",
     "index.html": "/swap-widget/index.html",
+    "static/media/index.cjs": "/swap-widget/static/media/index.ac6c0dcc6e937beb21c5.cjs",
     "static/media/Suspicious.svg": "/swap-widget/static/media/Suspicious.140081d4274b4472dfe98084c027007f.svg",
     "static/media/Search.svg": "/swap-widget/static/media/Search.681141f896e05be6c6215a0b99c0313b.svg",
     "static/media/Trusted.svg": "/swap-widget/static/media/Trusted.871073da5ca65025d623d07d4aad1c81.svg",
@@ -34,12 +37,14 @@
     "static/media/Tick.svg": "/swap-widget/static/media/Tick.91ea5b4341e27d483477b57da44edb83.svg",
     "static/media/Copy.svg": "/swap-widget/static/media/Copy.d1d49d4952607c5756bef7591514e6b9.svg",
     "static/media/CopyMini.svg": "/swap-widget/static/media/CopyMini.db9b4a892440b120061a9d5ff3793b35.svg",
-    "main.601b2715.css.map": "/swap-widget/static/css/main.601b2715.css.map",
-    "main.075b1ffa.js.map": "/swap-widget/static/js/main.075b1ffa.js.map",
-    "132.52567e8f.chunk.js.map": "/swap-widget/static/js/132.52567e8f.chunk.js.map"
+    "main.87441c5f.css.map": "/swap-widget/static/css/main.87441c5f.css.map",
+    "main.1e09906b.js.map": "/swap-widget/static/js/main.1e09906b.js.map",
+    "256.da2f7c6e.chunk.js.map": "/swap-widget/static/js/256.da2f7c6e.chunk.js.map",
+    "132.d783fe4d.chunk.js.map": "/swap-widget/static/js/132.d783fe4d.chunk.js.map",
+    "723.049eed9a.chunk.js.map": "/swap-widget/static/js/723.049eed9a.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.601b2715.css",
-    "static/js/main.075b1ffa.js"
+    "static/css/main.87441c5f.css",
+    "static/js/main.1e09906b.js"
   ]
 }
