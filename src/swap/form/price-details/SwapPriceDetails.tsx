@@ -7,15 +7,14 @@ import {
   getAssetOutFromSwapQuote
 } from "@tinymanorg/tinyman-js-sdk";
 import {Fragment, useState} from "react";
-import classNames from "classnames";
 
-import Button from "../../../component/button/Button";
+import {useSwapFormState} from "../context/SwapFormContext";
+import PoolPriceInfo from "../../../pool/price-info/PoolPriceInfo";
 import Spinner from "../../../component/spinner/Spinner";
 import Typography from "../../../component/typography/Typography";
-import {AsyncProcessState} from "../../../core/network/async-process/asyncProcessTypes";
-import PoolPriceInfo from "../../../pool/price-info/PoolPriceInfo";
-import {useSwapFormState} from "../context/SwapFormContext";
+import Button from "../../../component/button/Button";
 import SwapDetailsModal from "../details-modal/SwapDetailsModal";
+import {AsyncProcessState} from "../../../core/network/async-process/asyncProcessTypes";
 
 interface SwapPriceDetailsProps {
   asyncProcessState: AsyncProcessState;
@@ -55,12 +54,7 @@ function SwapPriceDetails({asyncProcessState}: SwapPriceDetailsProps) {
         );
       } else if (quote) {
         content = (
-          <div
-            className={classNames(
-              "is-vertically-centered",
-              "has-space-between",
-              "swap-price-details__success"
-            )}>
+          <div className={"is-vertically-centered has-space-between"}>
             <PoolPriceInfo
               customClassName={"swap-price-details__price-info-button"}
               asset_1={assetIn}
@@ -72,11 +66,9 @@ function SwapPriceDetails({asyncProcessState}: SwapPriceDetailsProps) {
             <Button
               onClick={openSwapPriceDetailsModal}
               typography={"body"}
-              customClassName={classNames(
-                "is-medium-text",
-                "is-vertically-centered",
-                "swap-price-details__view-details-button"
-              )}
+              customClassName={
+                "is-medium-text is-vertically-centered swap-price-details__view-details-button"
+              }
               size={"small"}>
               {"View details"}
 

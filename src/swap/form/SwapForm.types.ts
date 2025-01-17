@@ -62,7 +62,7 @@ export interface SwapImpact {
   maximumSent: number;
   minimumReceived: number;
   slippage: string;
-  totalFee: bigint;
+  totalFee: number;
   priceImpact: number;
 }
 

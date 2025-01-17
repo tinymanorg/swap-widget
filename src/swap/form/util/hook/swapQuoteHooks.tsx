@@ -1,5 +1,5 @@
 import {useCallback, useEffect} from "react";
-import {Swap, V2PoolInfo} from "@tinymanorg/tinyman-js-sdk";
+import {Swap} from "@tinymanorg/tinyman-js-sdk";
 
 import useAsyncProcess from "../../../../core/network/async-process/useAsyncProcess";
 import {useSwapFormDispatch} from "../../context/SwapFormContext";
@@ -8,11 +8,11 @@ import {
   generateSwapQuoteErrorMessage,
   getSwapTypeFromFormState
 } from "../../SwapForm.utils";
-import {useSwapPool} from "./swapPoolHooks";
+import {SwapPoolData, useSwapPool} from "./swapPoolHooks";
 import {SwapFormState} from "../../SwapForm.types";
 import {useSwapFlowState} from "../../../flow/context/SwapFlowContext";
 import {SwapFlowView} from "../../../flow/context/SwapFlowContext.types";
-import {PREFERRED_NETWORK, SWAP_SLIPPAGE} from "../../../../core/constants";
+import {PREFERRED_NETWORK} from "../../../../core/constants";
 
 interface useSwapQuoteProps {
   assetIn: SwapFormState["assetIn"];
@@ -20,8 +20,10 @@ interface useSwapQuoteProps {
 }
 
 function useFetchSwapQuote({assetIn, assetOut}: useSwapQuoteProps) {
+  const shouldUseSwapRouter = true;
+
   const fetchSwapQuote = useCallback(
-    async (pool: V2PoolInfo | null) => {
+    async (pool: SwapPoolData | null) => {
       try {
         if (assetOut.asset && assetIn.asset) {
           const swapType = getSwapTypeFromFormState({assetOut});
@@ -38,14 +40,14 @@ function useFetchSwapQuote({assetIn, assetOut}: useSwapQuoteProps) {
             return null;
           }
 
-          const swapQuote = await Swap.v2.getQuote({
+          const swapQuote = await Swap.getQuote({
             type: swapType,
             amount: quoteAmount,
-            pool,
-            assetIn: {id: Number(assetIN_asset.id), decimals: assetIN_asset.decimals},
-            assetOut: {id: Number(assetOUT_asset.id), decimals: assetOUT_asset.decimals},
-            network: PREFERRED_NETWORK,
-            slippage: SWAP_SLIPPAGE
+            pools: pool ? [pool] : [],
+            assetIn: assetIN_asset,
+            assetOut: assetOUT_asset,
+            isSwapRouterEnabled: shouldUseSwapRouter,
+            network: PREFERRED_NETWORK
           });
 
           return swapQuote;
@@ -54,14 +56,15 @@ function useFetchSwapQuote({assetIn, assetOut}: useSwapQuoteProps) {
         throw new Error(
           generateSwapQuoteErrorMessage({
             error,
-            assetIn: assetIn.asset
+            assetIn: assetIn.asset,
+            isSwapRouterEnabled: shouldUseSwapRouter
           })
         );
       }
 
       return null;
     },
-    [assetIn, assetOut]
+    [assetIn, assetOut, shouldUseSwapRouter]
   );
 
   return fetchSwapQuote;

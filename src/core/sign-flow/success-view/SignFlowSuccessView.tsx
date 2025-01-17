@@ -20,7 +20,7 @@ import {SwapFlowView} from "../../../swap/flow/context/SwapFlowContext.types";
 import {getDisplayTextForTxnID} from "./SignFlowSuccessView.utils";
 import {createPairNameFromConstituents} from "../../../asset/util/assetUtils";
 import LinkButton from "../../../component/button/link/LinkButton";
-import {generatePeraExplorerLink} from "../../integrations/pera-explorer/peraExplorerUtils";
+import {generateAlgoExplorerLink} from "../../integrations/algo-explorer/algoExplorerUtils";
 
 interface SignFlowSuccessViewProps {
   data: V2SwapExecution;
@@ -98,11 +98,11 @@ function SignFlowSuccessView({data}: SignFlowSuccessViewProps) {
 
         <LinkButton
           aria-label={"View transaction on AlgoExplorer"}
-          href={generatePeraExplorerLink("txn-id", txnID)}
+          href={generateAlgoExplorerLink("txn-id", txnID)}
           customClassName={
             "font-weight--medium sign-flow-success-view__button-container__algo-explorer-button"
           }>
-          {"PeraExplorer"}
+          {"AlgoExplorer"}
         </LinkButton>
       </div>
 

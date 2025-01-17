@@ -1,5 +1,3 @@
-@import "../ui/style/media-queries";
-
 :root {
   --widget-height: 440px;
   --widget-width: 415px;
@@ -24,10 +22,4 @@
 
 body {
   background-color: var(--iframe-bg);
-}
-
-@include for-xxsmall-screens() {
-  :root {
-    --widget-height: 460px;
-  }
 }
