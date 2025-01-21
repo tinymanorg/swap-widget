@@ -2,40 +2,39 @@ import {ReactComponent as TickIcon} from "../../ui/icon/Tick.svg";
 
 import "./_sign-flow-success-view.scss";
 
-import {
-  V2SwapExecution,
-  convertFromBaseUnits,
-  getAssetOutFromSwapQuote
-} from "@tinymanorg/tinyman-js-sdk";
+import {convertFromBaseUnits, getAssetOutFromSwapQuote} from "@tinymanorg/tinyman-js-sdk";
 
-import ClipboardButton from "../../../component/clipboard/button/ClipboardButton";
+import {createPairNameFromConstituents} from "../../../asset/util/assetUtils";
 import ContainerButton from "../../../component/button/container/ContainerButton";
+import LinkButton from "../../../component/button/link/LinkButton";
+import ClipboardButton from "../../../component/clipboard/button/ClipboardButton";
 import Typography from "../../../component/typography/Typography";
+import {useSwapFlowDispatch} from "../../../swap/flow/context/SwapFlowContext";
+import {SwapFlowView} from "../../../swap/flow/context/SwapFlowContext.types";
 import {
   useSwapFormDispatch,
   useSwapFormState
 } from "../../../swap/form/context/SwapFormContext";
-import {useSwapFlowDispatch} from "../../../swap/flow/context/SwapFlowContext";
-import {SwapFlowView} from "../../../swap/flow/context/SwapFlowContext.types";
-import {getDisplayTextForTxnID} from "./SignFlowSuccessView.utils";
-import {createPairNameFromConstituents} from "../../../asset/util/assetUtils";
-import LinkButton from "../../../component/button/link/LinkButton";
+import {SwapFormActionFlow} from "../../../swap/form/SwapForm.constants";
+import {
+  SwapExecution,
+  SwapFormLiquidStakeExecution,
+  SwapFormTextFieldNames
+} from "../../../swap/form/SwapForm.types";
 import {generatePeraExplorerLink} from "../../integrations/pera-explorer/peraExplorerUtils";
+import {getDisplayTextForTxnID} from "./SignFlowSuccessView.utils";
 
 interface SignFlowSuccessViewProps {
-  data: V2SwapExecution;
+  data: SwapExecution | SwapFormLiquidStakeExecution;
 }
 
 function SignFlowSuccessView({data}: SignFlowSuccessViewProps) {
   const swapFormState = useSwapFormState();
   const dispatchSwapFormAction = useSwapFormDispatch();
   const {assetIn, assetOut, quote} = swapFormState;
-  const {amount: assetOutAmount} = getAssetOutFromSwapQuote(quote!);
-  const {
-    assetIn: {amount: spentAmount},
-    txnID
-  } = data;
   const dispatchSwapFlowAction = useSwapFlowDispatch();
+
+  const {assetOutAmount, txnID} = retrieveSuccessViewData();
 
   return (
     <div className={"is-centered sign-flow-success-view"}>
@@ -79,9 +78,10 @@ function SignFlowSuccessView({data}: SignFlowSuccessViewProps) {
             variant={"body"}
             fontWeight={"medium"}
             textColor={"text-gray"}>
-            {`${convertFromBaseUnits(assetIn.asset!.decimals, spentAmount)} ${
-              assetIn.asset?.unit_name
-            }`}
+            {`${convertFromBaseUnits(
+              assetIn.asset!.decimals,
+              Number(swapFormState.assetIn[SwapFormTextFieldNames.AssetInAmount])
+            )} ${assetIn.asset?.unit_name}`}
           </Typography>
         </Typography>
       </div>
@@ -119,6 +119,29 @@ function SignFlowSuccessView({data}: SignFlowSuccessViewProps) {
     dispatchSwapFlowAction({type: "SET_VIEW", view: SwapFlowView.Form});
 
     dispatchSwapFormAction({type: "RESET_FORM", isReady: true});
+  }
+
+  function retrieveSuccessViewData(): {
+    assetOutAmount: number | bigint;
+    txnID: string;
+  } {
+    switch (swapFormState.flow) {
+      case SwapFormActionFlow.Swap: {
+        return {
+          assetOutAmount: getAssetOutFromSwapQuote(quote!).amount,
+          txnID: (data as SwapExecution).txnID
+        };
+      }
+      case SwapFormActionFlow.LiquidStake:
+      case SwapFormActionFlow.LiquidUnstake: {
+        return {
+          assetOutAmount: (data as SwapFormLiquidStakeExecution).assetOutAmount,
+          txnID: (data as SwapFormLiquidStakeExecution).txnID
+        };
+      }
+      default:
+        return {assetOutAmount: 0, txnID: ""};
+    }
   }
 }
 

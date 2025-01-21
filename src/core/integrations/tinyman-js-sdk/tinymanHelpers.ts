@@ -4,7 +4,8 @@ import {
   PoolReserves,
   SignerTransaction,
   ContractVersionValue,
-  V2PoolInfo
+  V2PoolInfo,
+  sendAndWaitRawTransaction
 } from "@tinymanorg/tinyman-js-sdk";
 
 import {WalletType} from "../../../wallet/util/walletTypes";
@@ -13,6 +14,7 @@ import peraWalletManager from "../pera-wallet/PeraWalletManager";
 import deflyWalletManager from "../defly/DeflyWalletManager";
 import {PREFERRED_NETWORK} from "../../constants";
 import walletConnectManager from "../wallet-connect/WalletConnect.manager";
+import useInitiateSignCeremony from "../../util/hook/useInitiateSignCeremony";
 
 async function getPoolInfoWithReserveDetail({
   asset1ID,
@@ -91,4 +93,71 @@ export type ConfirmedTxnProcessData = {
   signedTxns: Uint8Array[];
 }[];
 
-export {getPoolInfoWithReserveDetail, retrievePoolReserves, initiateSignCeremony};
+function signAndWaitTransactions(
+  options: {
+    initiatorSignerCallback: ReturnType<typeof useInitiateSignCeremony>["signerCallback"];
+  },
+  txGroups: SignerTransaction[][]
+): Promise<ConfirmedTxnProcessData>;
+function signAndWaitTransactions(
+  options: Partial<InitiateSignCeremonyOptions> & {
+    initiatorSignerCallback?: ReturnType<
+      typeof useInitiateSignCeremony
+    >["signerCallback"];
+  },
+  txGroups: SignerTransaction[][]
+) {
+  return new Promise<ConfirmedTxnProcessData>(async (resolve, reject) => {
+    try {
+      const signedTxns = await signTxns(options, txGroups);
+
+      const transactionData = await sendAndWaitRawTransaction(algod.client, [signedTxns]);
+
+      resolve([{...transactionData[0], signedTxns}]);
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+function signTxns(
+  options: {
+    initiatorSignerCallback: ReturnType<typeof useInitiateSignCeremony>["signerCallback"];
+  },
+  txGroups: SignerTransaction[][]
+): Promise<Uint8Array[]>;
+function signTxns(
+  options: Partial<InitiateSignCeremonyOptions> & {
+    initiatorSignerCallback?: ReturnType<
+      typeof useInitiateSignCeremony
+    >["signerCallback"];
+  },
+  txGroups: SignerTransaction[][]
+): Promise<Uint8Array[]>;
+async function signTxns(
+  options: Partial<InitiateSignCeremonyOptions> & {
+    initiatorSignerCallback?: ReturnType<
+      typeof useInitiateSignCeremony
+    >["signerCallback"];
+  },
+  txGroups: SignerTransaction[][]
+) {
+  const {initiatorSignerCallback, ...initiateSignCerenomyOptions} = options;
+
+  const signedTxns =
+    typeof initiatorSignerCallback === "function"
+      ? await initiatorSignerCallback(txGroups)
+      : await initiateSignCeremony(
+          initiateSignCerenomyOptions as InitiateSignCeremonyOptions,
+          txGroups
+        );
+
+  return signedTxns;
+}
+
+export {
+  getPoolInfoWithReserveDetail,
+  retrievePoolReserves,
+  initiateSignCeremony,
+  signAndWaitTransactions
+};

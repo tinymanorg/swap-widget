@@ -105,6 +105,13 @@ function swapFormStateReducer(
       };
       break;
 
+    case "SET_SWAP_FORM_FLOW":
+      newState = {
+        ...state,
+        flow: action.flow
+      };
+      break;
+
     default:
       break;
   }

@@ -1,20 +1,24 @@
-import {useEffect, useReducer, useRef} from "react";
+import {useEffect, useRef} from "react";
 
-import swapFormStateReducer from "../swapFormStateReducer";
-import usePreviousValue from "../../../../core/util/hook/usePrevious";
 import {isValidAssetID, orderByAssetId} from "../../../../asset/util/assetUtils";
+import usePreviousValue from "../../../../core/util/hook/usePrevious";
 import SwapError from "../../../error/SwapError";
-import {initialSwapFormState} from "../../context/SwapFormContext.constants";
+import {SwapFormStateReducerAction} from "../../SwapForm.types";
 import {generateSwapFormAssetData} from "../../SwapForm.utils";
 
 export type UseSwapFormHookOptions = {
   assetInID: number | null;
   assetOutID: number | null;
   onError?: (error: SwapError) => void;
+  dispatch: React.Dispatch<SwapFormStateReducerAction>;
 };
 
-function useSwapForm({assetInID, assetOutID, onError}: UseSwapFormHookOptions) {
-  const [state, dispatch] = useReducer(swapFormStateReducer, initialSwapFormState);
+function useSwapFormAssets({
+  assetInID,
+  assetOutID,
+  onError,
+  dispatch
+}: UseSwapFormHookOptions) {
   const previousAssetIDs = usePreviousValue({assetInID, assetOutID});
   const onErrorRef = useRef(onError);
 
@@ -48,7 +52,7 @@ function useSwapForm({assetInID, assetOutID, onError}: UseSwapFormHookOptions) {
         });
       }
     }
-  }, [assetInID, assetOutID, previousAssetIDs]);
+  }, [assetInID, assetOutID, dispatch, previousAssetIDs]);
 
   useEffect(() => {
     dispatch({type: "SET_IS_READY", isReady: false});
@@ -68,12 +72,7 @@ function useSwapForm({assetInID, assetOutID, onError}: UseSwapFormHookOptions) {
           );
         }
       });
-  }, [assetInID, assetOutID]);
-
-  return {
-    state,
-    dispatch
-  };
+  }, [assetInID, assetOutID, dispatch]);
 }
 
-export default useSwapForm;
+export default useSwapFormAssets;

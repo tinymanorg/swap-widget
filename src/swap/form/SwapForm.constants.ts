@@ -8,4 +8,10 @@ const DEFAULT_SWAP_ASSET_IDS = {
   OUT: getAssetId(USDC_ASSET)
 };
 
-export {DEFAULT_SWAP_ASSET_IDS};
+const enum SwapFormActionFlow {
+  Swap = "swap",
+  LiquidStake = "liquid-stake",
+  LiquidUnstake = "liquid-unstake"
+}
+
+export {DEFAULT_SWAP_ASSET_IDS, SwapFormActionFlow};
