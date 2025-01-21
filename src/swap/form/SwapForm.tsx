@@ -3,33 +3,37 @@ import {ReactComponent as FlipIcon} from "../../core/ui/icon/Flip.svg";
 import "./_swap-form.scss";
 
 import {useState} from "react";
+import {ALGO_ASSET, convertToBaseUnits} from "@tinymanorg/tinyman-js-sdk";
 
-import Form from "../../component/form/Form";
-import {useSwapFormState, useSwapFormDispatch} from "./context/SwapFormContext";
-import {
-  useSelectedAccount,
-  useSelectedAccountAssets
-} from "../../wallet/util/context/WalletContext.utils";
+import AssetFormElement from "../../asset/form-element/AssetFormElement";
+import {TALGO_ASSET} from "../../asset/util/assetConstants";
+import {AssetListItemData} from "../../asset/util/assetModels";
 import {
   generateAlgoAssetListItemData,
   mapAssetToAssetListItemData
 } from "../../asset/util/assetUtils";
+import Form from "../../component/form/Form";
+import SeperatorWithAction from "../../component/seperator-with-action/SeperatorWithAction";
+import SwapButton from "../../component/swap-button/SwapButton";
+import Typography from "../../component/typography/Typography";
+import PoolPriceInfo from "../../pool/price-info/PoolPriceInfo";
+import ConnectWalletButton from "../../wallet/connect/button/ConnectWalletButton";
 import {
-  determineSwapAmounts,
+  useSelectedAccount,
+  useSelectedAccountAssets
+} from "../../wallet/util/context/WalletContext.utils";
+import {useSwapFormDispatch, useSwapFormState} from "./context/SwapFormContext";
+import SwapFormInfoMessage from "./info/message/SwapFormInfoMessage";
+import SwapPriceDetails from "./price-details/SwapPriceDetails";
+import SelectAssetModal from "./select-asset-modal/SelectAssetModal";
+import {SwapFormActionFlow} from "./SwapForm.constants";
+import {SwapFormTextFieldNames} from "./SwapForm.types";
+import {
   getSwapFormErrorMessage,
   getSwapFundSufficiencyInformation
 } from "./SwapForm.utils";
-import AssetFormElement from "../../asset/form-element/AssetFormElement";
-import {SwapFormTextFieldNames} from "./SwapForm.types";
-import SeperatorWithAction from "../../component/seperator-with-action/SeperatorWithAction";
-import SwapFormInfoMessage from "./info/message/SwapFormInfoMessage";
-import ConnectWalletButton from "../../wallet/connect/button/ConnectWalletButton";
-import SwapPriceDetails from "./price-details/SwapPriceDetails";
+import useSwapManager from "./util/hook/swap-manager/useSwapManager";
 import {useFetchAndSaveQuote} from "./util/hook/swapQuoteHooks";
-import SwapButton from "../../component/swap-button/SwapButton";
-import Typography from "../../component/typography/Typography";
-import SelectAssetModal from "./select-asset-modal/SelectAssetModal";
-import {AssetListItemData} from "../../asset/util/assetModels";
 
 function SwapForm() {
   const state = useSwapFormState();
@@ -40,20 +44,26 @@ function SwapForm() {
     selectedAccount,
     selectedAccountAssets
   );
+  const {swapFormFlow, manageSwapFormAssetAmounts, ratio} = useSwapManager();
   const fundSufficiencyInfo = getSwapFundSufficiencyInformation({
     account: selectedAccount,
     accountAssets: selectedAccountAssets,
     swapFormState: state
   });
 
-  const {assetInAmount, assetOutAmount} = determineSwapAmounts(state);
+  const {assetInAmount, assetOutAmount} = manageSwapFormAssetAmounts();
 
   const hasConnectedWallet = Boolean(selectedAccount);
   const hasEnteredAmount = Boolean(assetInAmount) || Boolean(assetOutAmount);
   const assetIn = state.assetIn.asset && assetDataMapper(state.assetIn.asset);
   const assetOut = state.assetOut.asset && assetDataMapper(state.assetOut.asset);
+  const isSwapActionFlow = swapFormFlow === SwapFormActionFlow.Swap;
 
-  const fetchAndSaveQuoteAsyncState = useFetchAndSaveQuote(state.assetIn, state.assetOut);
+  const fetchAndSaveQuoteAsyncState = useFetchAndSaveQuote(
+    state.assetIn,
+    state.assetOut,
+    isSwapActionFlow
+  );
   const errorMessage = getSwapFormErrorMessage(
     fundSufficiencyInfo,
     fetchAndSaveQuoteAsyncState.error
@@ -101,17 +111,6 @@ function SwapForm() {
         asset={assetOut}
       />
 
-      {!hasConnectedWallet && (
-        <>
-          <SwapFormInfoMessage
-            customClassName={"swap-form__info-message"}
-            message={"You should connect your wallet to swap"}
-          />
-
-          <ConnectWalletButton />
-        </>
-      )}
-
       {selectAssetModalView && (
         <SelectAssetModal
           isOpen={true}
@@ -128,9 +127,32 @@ function SwapForm() {
         />
       )}
 
-      {hasConnectedWallet && hasEnteredAmount && (
-        <SwapPriceDetails asyncProcessState={fetchAndSaveQuoteAsyncState} />
-      )}
+      {hasConnectedWallet &&
+        hasEnteredAmount &&
+        (isSwapActionFlow ? (
+          <SwapPriceDetails asyncProcessState={fetchAndSaveQuoteAsyncState} />
+        ) : (
+          <PoolPriceInfo
+            customClassName={"swap-form__liquid-stake-pool-price-info"}
+            asset_1={
+              swapFormFlow === SwapFormActionFlow.LiquidStake ? ALGO_ASSET : TALGO_ASSET
+            }
+            asset_2={
+              swapFormFlow === SwapFormActionFlow.LiquidStake ? TALGO_ASSET : ALGO_ASSET
+            }
+            asset_1_reserves={
+              swapFormFlow === SwapFormActionFlow.LiquidStake
+                ? convertToBaseUnits(ALGO_ASSET.decimals, ratio ?? 1)
+                : convertToBaseUnits(TALGO_ASSET.decimals, ratio ? 1 / ratio : 1)
+            }
+            asset_2_reserves={convertToBaseUnits(
+              swapFormFlow === SwapFormActionFlow.LiquidStake
+                ? TALGO_ASSET.decimals
+                : ALGO_ASSET.decimals,
+              1
+            )}
+          />
+        ))}
 
       {/* This renders invisible error message text for a11y users */}
       {errorMessage && (
@@ -142,8 +164,17 @@ function SwapForm() {
         </Typography>
       )}
 
-      {hasConnectedWallet && (
+      {hasConnectedWallet ? (
         <SwapButton asyncProcessState={fetchAndSaveQuoteAsyncState} />
+      ) : (
+        <>
+          <SwapFormInfoMessage
+            customClassName={"swap-form__info-message"}
+            message={"You should connect your wallet to swap"}
+          />
+
+          <ConnectWalletButton />
+        </>
       )}
     </Form>
   );

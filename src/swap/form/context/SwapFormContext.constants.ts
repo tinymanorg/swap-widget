@@ -1,4 +1,5 @@
 import {SwapFormState, SwapFormTextFieldNames} from "../SwapForm.types";
+import {SwapFormActionFlow} from "../SwapForm.constants";
 
 const initialSwapFormState: SwapFormState = {
   isReady: false,
@@ -8,7 +9,8 @@ const initialSwapFormState: SwapFormState = {
     [SwapFormTextFieldNames.AssetOutAmount]: ""
   },
   quote: null,
-  txnsToSign: null
+  txnsToSign: null,
+  flow: SwapFormActionFlow.Swap
 };
 
 const NO_SLIPPAGE_MESSAGE = "You need to enter a slippage value before swapping.";

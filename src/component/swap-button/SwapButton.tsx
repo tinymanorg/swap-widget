@@ -1,9 +1,16 @@
+import {
+  ALGO_ASSET,
+  convertToBaseUnits,
+  SignerTransaction
+} from "@tinymanorg/tinyman-js-sdk";
+
 import {getAssetId} from "../../asset/util/assetUtils";
 import {SWAP_SLIPPAGE} from "../../core/constants";
 import {AsyncProcessState} from "../../core/network/async-process/asyncProcessTypes";
 import useAsyncProcess from "../../core/network/async-process/useAsyncProcess";
 import {useSwapFlowDispatch} from "../../swap/flow/context/SwapFlowContext";
 import {SwapFlowView} from "../../swap/flow/context/SwapFlowContext.types";
+import {SwapFormActionFlow} from "../../swap/form/SwapForm.constants";
 import {
   determineSwapAmounts,
   generateSwapTxns,
@@ -15,6 +22,7 @@ import {
   useSwapFormDispatch,
   useSwapFormState
 } from "../../swap/form/context/SwapFormContext";
+import tAlgoClient from "../../swap/form/util/liquid-stake/manager/LiquidStakeClientManager";
 import {
   useSelectedAccount,
   useSelectedAccountAddress,
@@ -23,6 +31,7 @@ import {
 import {ButtonProps} from "../button/Button.types";
 import ContainerButton from "../button/container/ContainerButton";
 import TooltipContent from "../tooltip/content/TooltipContent";
+import {TALGO_ASSET} from "../../asset/util/assetConstants";
 
 interface SwapButtonProps {
   asyncProcessState: AsyncProcessState;
@@ -68,16 +77,60 @@ function SwapButton({customClassName, asyncProcessState}: SwapButtonProps) {
   async function handleClick() {
     if (selectedAccountAddress) {
       try {
-        const txnsToSign = await runGenerateSwapTxnsProcess(
-          generateSwapTxns({
-            accountAddress: selectedAccountAddress,
-            assetOutID: getAssetId(state.assetOut.asset!),
-            quote: state.quote!,
-            slippage: SWAP_SLIPPAGE,
-            swapType: getSwapTypeFromFormState(state),
-            accountAssets: selectedAccountAssets
-          })
-        );
+        let txnsToSign: SignerTransaction[];
+
+        switch (state.flow) {
+          case SwapFormActionFlow.Swap: {
+            txnsToSign = await runGenerateSwapTxnsProcess(
+              generateSwapTxns({
+                accountAddress: selectedAccountAddress,
+                assetOutID: getAssetId(state.assetOut.asset!),
+                quote: state.quote!,
+                slippage: SWAP_SLIPPAGE,
+                swapType: getSwapTypeFromFormState(state),
+                accountAssets: selectedAccountAssets
+              })
+            );
+            break;
+          }
+
+          case SwapFormActionFlow.LiquidStake: {
+            txnsToSign = await runGenerateSwapTxnsProcess(
+              (async () => {
+                const liquidStakeTxns = await tAlgoClient.mint(
+                  convertToBaseUnits(ALGO_ASSET.decimals, Number(assetInAmount)),
+                  selectedAccountAddress
+                );
+
+                return liquidStakeTxns.map((txn) => ({
+                  txn,
+                  signers: [selectedAccountAddress]
+                })) as SignerTransaction[];
+              })()
+            );
+            break;
+          }
+
+          case SwapFormActionFlow.LiquidUnstake: {
+            txnsToSign = await runGenerateSwapTxnsProcess(
+              (async () => {
+                const liquidStakeTxns = await tAlgoClient.burn(
+                  convertToBaseUnits(TALGO_ASSET.decimals, Number(assetInAmount)),
+                  selectedAccountAddress
+                );
+
+                return liquidStakeTxns.map((txn) => ({
+                  txn,
+                  signers: [selectedAccountAddress]
+                })) as SignerTransaction[];
+              })()
+            );
+            break;
+          }
+
+          default:
+            txnsToSign = [];
+        }
 
         dispatch({
           type: "SET_TRANSACTIONS_TO_SIGN",

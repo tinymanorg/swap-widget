@@ -1,4 +1,7 @@
-import {V2SwapExecution} from "@tinymanorg/tinyman-js-sdk";
+import {
+  SwapExecution,
+  SwapFormLiquidStakeExecution
+} from "../../swap/form/SwapForm.types";
 
 export enum SignFlowStep {
   /** Waiting for txn to be signed by the user */
@@ -21,7 +24,7 @@ export type SignFlowState =
     }
   | {
       step: SignFlowStep.Success;
-      data: V2SwapExecution;
+      data: SwapExecution | SwapFormLiquidStakeExecution;
     }
   | {
       step: SignFlowStep.Error;

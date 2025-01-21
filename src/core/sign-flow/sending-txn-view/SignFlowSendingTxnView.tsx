@@ -1,24 +1,28 @@
 import "./_sign-flow-sending-txn-view.scss";
 
-import {Swap, SwapType} from "@tinymanorg/tinyman-js-sdk";
+import {getAppCallInnerAssetData, Swap, SwapType} from "@tinymanorg/tinyman-js-sdk";
 
+import {getAssetUnitDisplayName} from "../../../asset/util/assetUtils";
 import Spinner from "../../../component/spinner/Spinner";
 import Typography from "../../../component/typography/Typography";
+import {SwapFormActionFlow} from "../../../swap/form/SwapForm.constants";
 import {
   calculateEstimatedSwapImpact,
   getSwapTypeFromFormState
 } from "../../../swap/form/SwapForm.utils";
 import {useSwapFormState} from "../../../swap/form/context/SwapFormContext";
-import {SignFlowState, SignFlowStep} from "../SignFlow.types";
-import {algod} from "../../integrations/algosdk/AlgodManager";
-import useEffectOnce from "../../util/hook/useEffectOnce";
-import {getAssetUnitDisplayName} from "../../../asset/util/assetUtils";
-import {getParentUrlFromSearchParams, sendMessageToParentApp} from "../../widgetUtils";
 import {
   fetchAndSetAccountData,
   useSelectedAccountAddress,
   useWalletContextDispatch
 } from "../../../wallet/util/context/WalletContext.utils";
+import {algod} from "../../integrations/algosdk/AlgodManager";
+import {signAndWaitTransactions} from "../../integrations/tinyman-js-sdk/tinymanHelpers";
+import useEffectOnce from "../../util/hook/useEffectOnce";
+import useInitiateSignCeremony from "../../util/hook/useInitiateSignCeremony";
+import {getParentUrlFromSearchParams, sendMessageToParentApp} from "../../widgetUtils";
+import {SignFlowState, SignFlowStep} from "../SignFlow.types";
+import {SwapFormLiquidStakeExecution} from "../../../swap/form/SwapForm.types";
 
 interface SignFlowSendingTxnViewProps {
   setSignFlowState: React.Dispatch<React.SetStateAction<SignFlowState>>;
@@ -42,37 +46,10 @@ function SignFlowSendingTxnView({
   const parentUrlOrigin = getParentUrlFromSearchParams();
   const walletContextDispatch = useWalletContextDispatch();
   const selectedAccountAddress = useSelectedAccountAddress();
+  const {signerCallback} = useInitiateSignCeremony();
 
   useEffectOnce(() => {
-    if (quote && txnsToSign) {
-      Swap.v2
-        .execute({
-          quote,
-          client: algod.client,
-          signedTxns,
-          txGroup: txnsToSign
-        })
-        .then((data) => {
-          sendMessageToParentApp(
-            {
-              message: {type: "SWAP_SUCCESS", response: data}
-            },
-            parentUrlOrigin
-          );
-
-          setSignFlowState({step: SignFlowStep.Success, data});
-        })
-        .then(() => {
-          fetchAndSetAccountData(walletContextDispatch, selectedAccountAddress);
-        })
-        .catch((error) => {
-          setSignFlowState({step: SignFlowStep.Error, error});
-        });
-    } else if (!quote) {
-      setSignFlowState({step: SignFlowStep.Error, error: "No quote available."});
-    } else if (!txnsToSign) {
-      setSignFlowState({step: SignFlowStep.Error, error: "No transactions to sign."});
-    }
+    handleExecuteSwap();
   }, [setSignFlowState, signedTxns, quote, txnsToSign]);
 
   return (
@@ -115,6 +92,84 @@ function SignFlowSendingTxnView({
       </Typography>
     </div>
   );
+
+  async function handleExecuteSwap() {
+    if (!txnsToSign) {
+      setSignFlowState({
+        step: SignFlowStep.Error,
+        error: "No transactions to sign."
+      });
+
+      return;
+    }
+
+    switch (state.flow) {
+      case SwapFormActionFlow.Swap: {
+        if (quote) {
+          Swap.v2
+            .execute({
+              quote,
+              client: algod.client,
+              signedTxns,
+              txGroup: txnsToSign
+            })
+            .then((data) => {
+              sendMessageToParentApp(
+                {
+                  message: {type: "SWAP_SUCCESS", response: data}
+                },
+                parentUrlOrigin
+              );
+
+              setSignFlowState({step: SignFlowStep.Success, data});
+            })
+            .then(() => {
+              fetchAndSetAccountData(walletContextDispatch, selectedAccountAddress);
+            })
+            .catch((error) => {
+              setSignFlowState({step: SignFlowStep.Error, error});
+            });
+        } else if (!quote) {
+          setSignFlowState({step: SignFlowStep.Error, error: "No quote available."});
+        }
+        break;
+      }
+
+      case SwapFormActionFlow.LiquidUnstake:
+      case SwapFormActionFlow.LiquidStake: {
+        try {
+          const response = await signAndWaitTransactions(
+            {initiatorSignerCallback: signerCallback},
+            [txnsToSign]
+          );
+
+          fetchAndSetAccountData(walletContextDispatch, selectedAccountAddress);
+
+          sendMessageToParentApp(
+            {
+              message: {type: "LIQUID_STAKE_SUCCESS", response}
+            },
+            parentUrlOrigin
+          );
+
+          const assetData = await getAppCallInnerAssetData(algod.client, txnsToSign);
+
+          const data: SwapFormLiquidStakeExecution = {
+            txnID: response[0].txnID,
+            assetOutAmount: assetData ? Number(assetData[0].amount) : 0
+          };
+
+          setSignFlowState({step: SignFlowStep.Success, data});
+        } catch (error) {
+          setSignFlowState({step: SignFlowStep.Error, error});
+        }
+
+        break;
+      }
+      default:
+        break;
+    }
+  }
 }
 
 export default SignFlowSendingTxnView;

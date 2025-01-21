@@ -2,7 +2,11 @@ import {ALGO_ASSET, TinymanAnalyticsApiAsset} from "@tinymanorg/tinyman-js-sdk";
 
 import webStorage, {STORED_KEYS} from "../../util/storage/webStorage";
 import {AssetListItemData, VerifiedAssets} from "./assetModels";
-import {IS_USING_MAINNET} from "../../core/constants";
+import {
+  IS_USING_MAINNET,
+  NetworkToggleValue,
+  PREFERRED_NETWORK
+} from "../../core/constants";
 
 const cachedAssetsStoredValue = webStorage.getFromWebStorage(
   STORED_KEYS.TINYMAN_CACHED_ASSETS
@@ -33,6 +37,23 @@ const USDC_ASSET: AssetListItemData = {
   total_amount: "18446744073709552000",
   balance: 0,
   clawback_address: ""
+};
+
+const TALGO_ASSET_ID = {
+  [NetworkToggleValue.MainNet]: "2537013734",
+  [NetworkToggleValue.TestNet]: "724519992"
+} as const;
+
+const TALGO_ASSET: AssetListItemData = {
+  id: TALGO_ASSET_ID[PREFERRED_NETWORK],
+  name: "tALGO",
+  unit_name: "TALGO",
+  decimals: 6,
+  url: "https://tinyman.org",
+  clawback_address: "",
+  is_liquidity_token: false,
+  total_amount: "10000000000",
+  balance: 0
 };
 
 const DEFAULT_VERIFIED_ASSETS: VerifiedAssets = IS_USING_MAINNET
@@ -103,5 +124,7 @@ export {
   ZERO_CLAWBACK_ADDRESS,
   DEFAULT_VERIFIED_ASSETS,
   ADDRESS_OF_POOLS_REMOVED_FROM_TVL,
-  ASSETS_OF_POOLS_REMOVED_FROM_TVL
+  ASSETS_OF_POOLS_REMOVED_FROM_TVL,
+  TALGO_ASSET_ID,
+  TALGO_ASSET
 };

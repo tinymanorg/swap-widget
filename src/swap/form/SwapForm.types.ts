@@ -1,6 +1,7 @@
 import {SignerTransaction, SwapQuote, V2SwapExecution} from "@tinymanorg/tinyman-js-sdk";
 
 import {SimpleAsset} from "../../asset/util/assetModels";
+import {SwapFormActionFlow} from "./SwapForm.constants";
 
 export interface SwapFormQueryParams {
   asset_in?: null | number | string;
@@ -24,6 +25,7 @@ export type SwapFormState = {
   };
   quote: null | SwapQuote;
   txnsToSign: null | SignerTransaction[];
+  flow: SwapFormActionFlow;
 };
 
 export type SwapFormStateContextValue = SwapFormState;
@@ -56,6 +58,10 @@ export type SwapFormStateReducerAction =
   | {
       type: "SET_TRANSACTIONS_TO_SIGN";
       txnsToSign: SignerTransaction[];
+    }
+  | {
+      type: "SET_SWAP_FORM_FLOW";
+      flow: SwapFormActionFlow;
     };
 
 export interface SwapImpact {
@@ -78,3 +84,8 @@ export interface SwapFundSufficiencyInformation {
     message: string /* <- this string would be `You don’t have enough balance. You need to have at least ${minimumAlgoBalanceToSwap} ALGO to carry out this swap.` */;
   };
 }
+
+export type SwapFormLiquidStakeExecution = {
+  txnID: string;
+  assetOutAmount: number;
+};

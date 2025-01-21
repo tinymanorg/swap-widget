@@ -1,18 +1,19 @@
-import {useCallback, useEffect} from "react";
 import {Swap} from "@tinymanorg/tinyman-js-sdk";
+import {useCallback, useEffect} from "react";
+import {AssetWithIdAndDecimals} from "@tinymanorg/tinyman-js-sdk/dist/util/asset/assetModels";
 
+import {PREFERRED_NETWORK, SWAP_SLIPPAGE} from "../../../../core/constants";
 import useAsyncProcess from "../../../../core/network/async-process/useAsyncProcess";
+import {useSwapFlowState} from "../../../flow/context/SwapFlowContext";
+import {SwapFlowView} from "../../../flow/context/SwapFlowContext.types";
 import {useSwapFormDispatch} from "../../context/SwapFormContext";
+import {SwapFormState} from "../../SwapForm.types";
 import {
   generateSwapQuoteAssetData,
   generateSwapQuoteErrorMessage,
   getSwapTypeFromFormState
 } from "../../SwapForm.utils";
 import {SwapPoolData, useSwapPool} from "./swapPoolHooks";
-import {SwapFormState} from "../../SwapForm.types";
-import {useSwapFlowState} from "../../../flow/context/SwapFlowContext";
-import {SwapFlowView} from "../../../flow/context/SwapFlowContext.types";
-import {PREFERRED_NETWORK} from "../../../../core/constants";
 
 interface useSwapQuoteProps {
   assetIn: SwapFormState["assetIn"];
@@ -20,16 +21,20 @@ interface useSwapQuoteProps {
 }
 
 function useFetchSwapQuote({assetIn, assetOut}: useSwapQuoteProps) {
-  const shouldUseSwapRouter = true;
-
   const fetchSwapQuote = useCallback(
     async (pool: SwapPoolData | null) => {
       try {
         if (assetOut.asset && assetIn.asset) {
           const swapType = getSwapTypeFromFormState({assetOut});
 
-          const assetIN_asset = assetIn.asset;
-          const assetOUT_asset = assetOut.asset;
+          const assetIN_asset: AssetWithIdAndDecimals = {
+            id: Number(assetIn.asset.id),
+            decimals: assetIn.asset.decimals
+          };
+          const assetOUT_asset: AssetWithIdAndDecimals = {
+            id: Number(assetOut.asset.id),
+            decimals: assetOut.asset.decimals
+          };
 
           const {amount: quoteAmount} = generateSwapQuoteAssetData({
             assetIn,
@@ -40,14 +45,15 @@ function useFetchSwapQuote({assetIn, assetOut}: useSwapQuoteProps) {
             return null;
           }
 
-          const swapQuote = await Swap.getQuote({
+          const swapQuote = await Swap.v2.getQuote({
             type: swapType,
             amount: quoteAmount,
-            pools: pool ? [pool] : [],
+            pool: pool ? pool.info : null,
             assetIn: assetIN_asset,
             assetOut: assetOUT_asset,
-            isSwapRouterEnabled: shouldUseSwapRouter,
-            network: PREFERRED_NETWORK
+            network: PREFERRED_NETWORK,
+            slippage: SWAP_SLIPPAGE,
+            isSwapRouterEnabled: true
           });
 
           return swapQuote;
@@ -56,15 +62,14 @@ function useFetchSwapQuote({assetIn, assetOut}: useSwapQuoteProps) {
         throw new Error(
           generateSwapQuoteErrorMessage({
             error,
-            assetIn: assetIn.asset,
-            isSwapRouterEnabled: shouldUseSwapRouter
+            assetIn: assetIn.asset
           })
         );
       }
 
       return null;
     },
-    [assetIn, assetOut, shouldUseSwapRouter]
+    [assetIn, assetOut]
   );
 
   return fetchSwapQuote;
@@ -72,7 +77,8 @@ function useFetchSwapQuote({assetIn, assetOut}: useSwapQuoteProps) {
 
 function useFetchAndSaveQuote(
   assetIn: SwapFormState["assetIn"],
-  assetOut: SwapFormState["assetOut"]
+  assetOut: SwapFormState["assetOut"],
+  isSwapActionFlow: boolean
 ) {
   const {view} = useSwapFlowState();
   const dispatch = useSwapFormDispatch();
@@ -84,7 +90,7 @@ function useFetchAndSaveQuote(
   const fetchSwapPoolAsyncState = useSwapPool();
 
   const fetchAndSave = useCallback(async () => {
-    if (!fetchSwapPoolAsyncState.isRequestFetched) {
+    if (!isSwapActionFlow || !fetchSwapPoolAsyncState.isRequestFetched) {
       return;
     }
 
@@ -104,10 +110,11 @@ function useFetchAndSaveQuote(
       throw error;
     }
   }, [
-    fetchQuote,
-    dispatch,
+    isSwapActionFlow,
+    fetchSwapPoolAsyncState.isRequestFetched,
     fetchSwapPoolAsyncState.data,
-    fetchSwapPoolAsyncState.isRequestFetched
+    fetchQuote,
+    dispatch
   ]);
 
   useEffect(() => {
@@ -122,4 +129,4 @@ function useFetchAndSaveQuote(
   };
 }
 
-export {useFetchSwapQuote, useFetchAndSaveQuote};
+export {useFetchAndSaveQuote, useFetchSwapQuote};

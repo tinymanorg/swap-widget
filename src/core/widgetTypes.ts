@@ -1,4 +1,7 @@
-import {SignerTransaction, V2SwapExecution} from "@tinymanorg/tinyman-js-sdk";
+import {SignerTransaction} from "@tinymanorg/tinyman-js-sdk";
+
+import {ConfirmedTxnProcessData} from "./integrations/tinyman-js-sdk/tinymanHelpers";
+import {SwapExecution} from "../swap/form/SwapForm.types";
 
 /**
  * `SignerTransaction` with the `txn` field encoded in base64
@@ -26,10 +29,14 @@ export interface SwapWidgetToApplicationMessage {
         type: "TXN_SIGN_REQUEST_TIMEOUT";
       }
     | {
-        /** Will be sent after every successful swap operation */
+        /** Will be sent after every successful swap/liquid-stake operation */
         type: "SWAP_SUCCESS";
         /** An object including the details about the swap */
-        response: V2SwapExecution;
+        response: SwapExecution;
+      }
+    | {
+        type: "LIQUID_STAKE_SUCCESS";
+        response: ConfirmedTxnProcessData;
       };
 }
 

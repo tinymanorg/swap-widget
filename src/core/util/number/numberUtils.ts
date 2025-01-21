@@ -133,9 +133,12 @@ function decimalToPercent(decimal: number): number {
  * convertToStringRepresentation(1e2); // "100"
  * convertToStringRepresentation(28); // "28"
  */
-function convertToStringRepresentation(number: number): string {
+function convertToStringRepresentation(
+  number: number,
+  maximumFractionDigits?: number
+): string {
   return number.toLocaleString("en-US", {
-    maximumFractionDigits: MAX_FRACTION_DIGITS_LIMIT,
+    maximumFractionDigits: maximumFractionDigits ?? MAX_FRACTION_DIGITS_LIMIT,
     useGrouping: false
   });
 }
