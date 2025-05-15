@@ -2,7 +2,6 @@
 import {
   ALGO_ASSET,
   ALGO_ASSET_ID,
-  AccountInformationData,
   POOL_TOKEN_UNIT_NAME
 } from "@tinymanorg/tinyman-js-sdk";
 
@@ -21,7 +20,10 @@ import {
   CurrentAssetPrices,
   SimpleAsset
 } from "./assetModels";
-import {AppStateAccountData} from "../../wallet/account/accountTypes";
+import {
+  AccountInformationData,
+  AppStateAccountData
+} from "../../wallet/account/accountTypes";
 import {formatNumber, isFiniteNumber} from "../../core/util/number/numberUtils";
 import {IS_USING_MAINNET} from "../../core/constants";
 
@@ -124,7 +126,7 @@ function getAssetBalance(
 ): bigint {
   return isALGO(assetID)
     ? account?.amount || 0n
-    : account?.assets.find((asset) => asset.assetId === BigInt(assetID))?.amount || 0n;
+    : account?.assets?.find((asset) => asset.assetId === BigInt(assetID))?.amount || 0n;
 }
 
 function generateAlgoAssetListItemData(

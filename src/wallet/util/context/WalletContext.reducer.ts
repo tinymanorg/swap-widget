@@ -1,5 +1,3 @@
-import {getAssetId} from "../../../asset/util/assetUtils";
-import {AppStateAccountData} from "../../account/accountTypes";
 import {
   resetWalletItemsOnWebStorage,
   saveSelectedAccountAddressToWebStorage,
@@ -57,36 +55,6 @@ function walletContextReducer(
       } else {
         newState = disconnectAccount();
       }
-      break;
-    }
-
-    case "ADD_ASSET_TO_ACCOUNT": {
-      const assetToAdd = action.asset;
-      const assetId = getAssetId(assetToAdd);
-
-      const assets: AppStateAccountData["assets"] = [
-        ...(state.account?.assets || []).filter(
-          (asset) => Number(asset.assetId) !== assetId
-        ),
-        {
-          assetId: BigInt(assetId),
-          amount: assetToAdd.balance || 0n,
-          // These two properties are not used so its okay to hardcode them here
-          isFrozen: false
-        }
-      ];
-
-      newState = {
-        ...state,
-        account: state.account && {
-          ...state.account,
-          assets
-        },
-        accountAssets: [
-          ...state.accountAssets.filter((asset) => getAssetId(asset) !== assetId),
-          assetToAdd
-        ]
-      };
       break;
     }
 

@@ -1,6 +1,4 @@
-import {AccountInformationData, getAccountInformation} from "@tinymanorg/tinyman-js-sdk";
-
-import {AppStateAccountData} from "../account/accountTypes";
+import {AccountInformationData, AppStateAccountData} from "../account/accountTypes";
 import {algod} from "../../core/integrations/algosdk/AlgodManager";
 import {AVAILABLE_WALLETS} from "./walletConstants";
 import webStorage, {STORED_KEYS} from "../../util/storage/webStorage";
@@ -61,7 +59,7 @@ async function fetchAccountAssetDetails(
 ): Promise<AssetListItemData[]> {
   let assets: AssetListItemData[] = [];
 
-  if (account.assets.length) {
+  if (account.assets?.length) {
     const prospectiveAssets = await Promise.all(
       account.assets.map<Promise<AssetListItemData | null>>(async (asset) => {
         try {
@@ -160,7 +158,7 @@ function truncateAccountAddress(stringToTruncate: string) {
 
 function fetchAccounts(accounts: string[]) {
   return Promise.all(
-    accounts.map((account) => getAccountInformation(algod.client, account))
+    accounts.map((account) => algod.client.accountInformation(account).do())
   );
 }
 

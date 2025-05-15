@@ -1,5 +1,4 @@
 import {useEffect} from "react";
-import {getAccountInformation} from "@tinymanorg/tinyman-js-sdk";
 
 import {SwapWidgetSearchParamKey} from "../core/widgetTypes";
 import {WalletType} from "../wallet/util/walletTypes";
@@ -43,7 +42,7 @@ export function useSignerData() {
         (async () => {
           const walletAccounts = await Promise.all(
             [addressFromUrl].map((address) =>
-              getAccountInformation(algod.client, address)
+              algod.client.accountInformation(address).do()
             )
           );
           const finalAccountsData = await mapAccountsToAppStateAccounts(walletAccounts);

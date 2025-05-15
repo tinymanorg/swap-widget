@@ -1,5 +1,4 @@
 import {useCallback, useContext, useEffect, useRef} from "react";
-import {getAccountInformation} from "@tinymanorg/tinyman-js-sdk";
 
 import {algod} from "../../../core/integrations/algosdk/AlgodManager";
 import {fetchAccountAssetDetails, isPeraWallet} from "../walletUtils";
@@ -120,7 +119,7 @@ function fetchAndSetAccountData(
             await sleep(delayFor || DEFAULT_DELAY_IN_FETCHING_ACCOUNT_DATA);
           }
 
-          const accountInfo = await getAccountInformation(algod.client, accountAddress);
+          const accountInfo = await algod.client.accountInformation(accountAddress).do();
           const accountAssets = await fetchAccountAssetDetails(accountInfo);
           const accountDetail: AppStateAccountData = {
             ...accountInfo,

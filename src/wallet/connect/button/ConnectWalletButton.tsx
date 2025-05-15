@@ -2,10 +2,9 @@ import "./_connect-wallet-button.scss";
 
 import classNames from "classnames";
 import {Fragment, useState} from "react";
-import {AccountInformationData} from "@tinymanorg/tinyman-js-sdk";
 
 import peraWalletManager from "../../../core/integrations/pera-wallet/PeraWalletManager";
-import {AppStateAccountData} from "../../account/accountTypes";
+import {AccountInformationData, AppStateAccountData} from "../../account/accountTypes";
 import useDisconnectAccount from "../../account/useDisconnectAccount";
 import SelectAccountModal from "../../select-account-modal/SelectAccountModal";
 import {

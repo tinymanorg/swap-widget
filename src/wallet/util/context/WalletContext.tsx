@@ -1,4 +1,3 @@
-import {getAccountInformation} from "@tinymanorg/tinyman-js-sdk";
 import {createContext, Fragment, useEffect, useReducer} from "react";
 import {Spinner} from "@hipo/react-ui-toolkit";
 
@@ -89,7 +88,7 @@ function WalletContextProvider({children}: WalletContextProviderProps) {
       ) {
         const walletAccounts = await Promise.all(
           storedWalletAddresses.map((address) =>
-            getAccountInformation(algod.client, address)
+            algod.client.accountInformation(address).do()
           )
         );
         const finalAccountsData = await mapAccountsToAppStateAccounts(walletAccounts);
