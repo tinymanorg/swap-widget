@@ -1,9 +1,10 @@
-import algosdk, {ALGORAND_MIN_TX_FEE} from "algosdk";
+import algosdk from "algosdk";
 
 import {getAlgosdkCredentialsForNetwork} from "./algodHelpers";
 import {
   AlgorandNodeProviderType,
-  DEFAULT_ALGORAND_NODE_PROVIDER_TYPE
+  DEFAULT_ALGORAND_NODE_PROVIDER_TYPE,
+  ALGORAND_MIN_TX_FEE
 } from "./algodConstants";
 
 class AlgodManager {
@@ -57,14 +58,7 @@ class AlgodManager {
   private async setSuggestedTransactionFee() {
     const suggestedParams = await this.client.getTransactionParams().do();
 
-    const txn = algosdk.makePaymentTxnWithSuggestedParamsFromObject({
-      from: "OJK55MIVLCCJW7VHRF3QEUNEET6IQR2UYYKQFHZN3ELEJSRUKEOCITCNFI",
-      to: "OJK55MIVLCCJW7VHRF3QEUNEET6IQR2UYYKQFHZN3ELEJSRUKEOCITCNFI",
-      amount: 0,
-      suggestedParams
-    });
-
-    this.suggestedTransactionFee = txn.fee || ALGORAND_MIN_TX_FEE;
+    this.suggestedTransactionFee = suggestedParams.minFee || ALGORAND_MIN_TX_FEE;
   }
 }
 

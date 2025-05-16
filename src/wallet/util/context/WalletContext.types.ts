@@ -24,8 +24,4 @@ export type WalletContextReducerAction =
         assets: AssetListItemData[];
       };
     }
-  | {
-      type: "ADD_ASSET_TO_ACCOUNT";
-      asset: AssetListItemData;
-    }
   | {type: "DISCONNECT"};

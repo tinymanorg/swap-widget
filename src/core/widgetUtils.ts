@@ -1,5 +1,4 @@
 import algosdk from "algosdk";
-import {getAccountInformation} from "@tinymanorg/tinyman-js-sdk";
 
 import {MAXIMUM_PLATFORM_FEE_PERCENTAGE} from "./constants";
 import {isPositiveNumber, parseAsFloat} from "./util/number/numberUtils";
@@ -105,7 +104,7 @@ async function getPlatformFeeError(assetIn: number, assetOut: number) {
     }
 
     try {
-      const accountInfo = await getAccountInformation(algod.client, platformFeeAccount);
+      const accountInfo = await algod.client.accountInformation(platformFeeAccount).do();
       const accountAssets = await fetchAccountAssetDetails(accountInfo);
 
       if (!hasAlreadyOptedIntoAsset(accountAssets, assetIn)) {

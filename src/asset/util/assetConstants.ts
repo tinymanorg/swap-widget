@@ -17,7 +17,7 @@ const LIQUIDITY_TOKEN_DECIMALS = 6;
 const ASSET_LOGO_BASE_URL = "https://asa-list.tinyman.org";
 const ALGO_ASSET_LIST_ITEM_DATA: AssetListItemData = {
   ...ALGO_ASSET,
-  balance: 0
+  balance: 0n
 };
 
 /** The minimum total supply amount for an asset to be able to be used as a pool asset */
@@ -31,7 +31,7 @@ const USDC_ASSET: AssetListItemData = {
   url: "",
   is_liquidity_token: false,
   total_amount: "18446744073709552000",
-  balance: 0,
+  balance: 0n,
   clawback_address: ""
 };
 
@@ -50,10 +50,6 @@ const DEFAULT_VERIFIED_ASSETS: VerifiedAssets = IS_USING_MAINNET
       "21582981": {asset_id: "21582981", verification_tier: "unverified"}
     };
 
-const ZERO_CLAWBACK_ADDRESS =
-  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAY5HFKQ";
-
-/* eslint-disable no-magic-numbers */
 const POOLS_REMOVED_FROM_TVL_CALCULATION = [
   {
     address: "URVE4HCAEMFXEU5QWKN7W4BTLX724GYKMP675WKXZJUTNOLTI7RRDKR4C4",
@@ -100,7 +96,6 @@ export {
   ASSET_LOGO_BASE_URL,
   USDC_ASSET,
   POOL_CONSTITUENT_ASSET_MIN_TOTAL_SUPPLY,
-  ZERO_CLAWBACK_ADDRESS,
   DEFAULT_VERIFIED_ASSETS,
   ADDRESS_OF_POOLS_REMOVED_FROM_TVL,
   ASSETS_OF_POOLS_REMOVED_FROM_TVL

@@ -4,6 +4,7 @@ $xxsmall-max-width: 560px;
 $xsmall-max-width: 767px;
 $small-max-width: 935px;
 $mid-range-screen-max-width: 1160px;
+$widget-width: 415px;
 
 @mixin for-screens-with-max-width($max-width) {
   @media only screen and (max-width: #{$max-width}) {
@@ -31,6 +32,12 @@ $mid-range-screen-max-width: 1160px;
 
 @mixin for-mid-range-screens {
   @include for-screens-with-max-width($mid-range-screen-max-width) {
+    @content;
+  }
+}
+
+@mixin for-screens-smaller-than-widget {
+  @include for-screens-with-max-width($widget-width) {
     @content;
   }
 }

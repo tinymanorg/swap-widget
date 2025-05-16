@@ -1,5 +1,3 @@
-import {getAssetId} from "../../../asset/util/assetUtils";
-import {AppStateAccountData} from "../../account/accountTypes";
 import {
   resetWalletItemsOnWebStorage,
   saveSelectedAccountAddressToWebStorage,
@@ -34,8 +32,8 @@ function walletContextReducer(
         nextAccountAddress &&
         currentSelectedAccount?.address === nextAccountAddress &&
         currentSelectedAccount?.amount === nextAccount?.amount &&
-        currentSelectedAccount?.["amount-without-pending-rewards"] ===
-          nextAccount?.["amount-without-pending-rewards"]
+        currentSelectedAccount?.amountWithoutPendingRewards ===
+          nextAccount?.amountWithoutPendingRewards
       ) {
         break;
       }
@@ -57,35 +55,6 @@ function walletContextReducer(
       } else {
         newState = disconnectAccount();
       }
-      break;
-    }
-
-    case "ADD_ASSET_TO_ACCOUNT": {
-      const assetToAdd = action.asset;
-      const assetId = getAssetId(assetToAdd);
-
-      const assets: AppStateAccountData["assets"] = [
-        ...(state.account?.assets || []).filter((asset) => asset["asset-id"] !== assetId),
-        {
-          "asset-id": assetId,
-          amount: assetToAdd.balance || 0,
-          // These two properties are not used so its okay to hardcode them here
-          "is-frozen": false,
-          creator: ""
-        }
-      ];
-
-      newState = {
-        ...state,
-        account: state.account && {
-          ...state.account,
-          assets
-        },
-        accountAssets: [
-          ...state.accountAssets.filter((asset) => getAssetId(asset) !== assetId),
-          assetToAdd
-        ]
-      };
       break;
     }
 

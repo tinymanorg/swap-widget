@@ -3,7 +3,7 @@
 
 body {
   .MuiTooltip-popper {
-    z-index: calc(var(--modal-z-index) - 1);
+    z-index: calc(var(--modal-z-index) + 1);
   }
 
   .MuiTooltip-tooltip {

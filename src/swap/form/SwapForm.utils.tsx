@@ -1,4 +1,4 @@
-import algosdk, {ALGORAND_MIN_TX_FEE} from "algosdk";
+import algosdk from "algosdk";
 import {
   SwapType,
   convertFromBaseUnits,
@@ -7,7 +7,6 @@ import {
   convertToBaseUnits,
   SwapQuote,
   SwapQuoteType,
-  SwapRoute,
   getAssetInAndAssetOutFromSwapQuote,
   getSwapQuotePriceImpact,
   SwapQuoteError,
@@ -20,7 +19,8 @@ import {
   ALGO_ASSET,
   getAssetInFromSwapQuote,
   getSwapTotalFee,
-  CONTRACT_VERSION
+  CONTRACT_VERSION,
+  SwapRouterResponse
 } from "@tinymanorg/tinyman-js-sdk";
 import {AssetWithIdAndAmount} from "@tinymanorg/tinyman-js-sdk/dist/util/asset/assetModels";
 
@@ -77,7 +77,7 @@ function generateSwapQuoteAssetData({
   assetOut: SwapFormState["assetOut"];
 }): {
   asset: SimpleAsset;
-  amount: null | number;
+  amount: null | bigint;
 } {
   const swapType = getSwapTypeFromFormState({assetOut});
   const isFixedInput = swapType === SwapType.FixedInput;
@@ -104,8 +104,9 @@ function generateSwapQuoteAssetData({
 
   return {
     asset: quoteAsset,
-    amount:
-      parsedQuoteAmount && convertToBaseUnits(quoteAsset.decimals, parsedQuoteAmount)
+    amount: parsedQuoteAmount
+      ? convertToBaseUnits(quoteAsset.decimals, parsedQuoteAmount)
+      : null
   };
 }
 
@@ -165,14 +166,12 @@ function calculateEstimatedSwapImpact({
 
 function getSwapFee(quote: SwapQuote) {
   return quote.type === SwapQuoteType.Direct
-    ? quote.data.quote.swapFee
-    : calculateSwapRouteSwapFee(quote.data.route);
+    ? BigInt(quote.data.quote.swapFee)
+    : calculateSwapRouteSwapFee(quote.data);
 }
 
-function calculateSwapRouteSwapFee(route: SwapRoute) {
-  const firstSwapFee = route[0].quote.swap_fees;
-
-  return Number(firstSwapFee.amount) * route.length;
+function calculateSwapRouteSwapFee(route: SwapRouterResponse) {
+  return BigInt(route.swap_fee ?? 0) * BigInt(route.pool_ids?.length ?? 0);
 }
 
 function isFixedInputSwap(state: SwapFormState) {
@@ -257,7 +256,7 @@ function hasEnoughFundsToCarryOutSwap({
   swapFormState: SwapFormState;
   accountAssets: AssetListItemData[];
 }) {
-  const balance = account?.amount || 0;
+  const balance = account?.amount || 0n;
   const {assetIn} = swapFormState;
 
   const requiredAlgoBalanceForSwap =
@@ -269,7 +268,7 @@ function hasEnoughFundsToCarryOutSwap({
           swapFormState
         });
 
-  return typeof balance === "number" && account
+  return typeof balance === "bigint" && account
     ? balance >= requiredAlgoBalanceForSwap
     : false;
 }
@@ -284,10 +283,11 @@ function getMinRequiredAlgoForSwap({
   swapFormState: SwapFormState;
 }) {
   const assetOut = swapFormState.assetOut.asset;
-  let minRequiredBalance = account?.minimum_required_balance || 0;
+  let minRequiredBalance = account?.minBalance || 0n;
 
   if (swapFormState.quote) {
     minRequiredBalance += getSwapTotalFee({
+      minFee: algod.suggestedTransactionFee,
       version: CONTRACT_VERSION.V2,
       type: getSwapTypeFromFormState(swapFormState)
     });
@@ -300,7 +300,7 @@ function getMinRequiredAlgoForSwap({
         // After the transaction, the user will have one more asset, so their minimum balance will increase
         MINIMUM_BALANCE_REQUIRED_PER_ASSET +
         // Txn fee for the opt-in transaction
-        ALGORAND_MIN_TX_FEE;
+        algod.suggestedTransactionFee;
 
       minRequiredBalance += assetOptInRelatedMinBalance;
     }
@@ -321,7 +321,7 @@ function getMinRequiredBalanceToSwap({
   const assetInAmount = Number(determineSwapAmounts(swapFormState).assetInAmount);
 
   if (!assetInAmount || !swapFormState.assetIn.asset || !swapFormState.quote) {
-    return 0;
+    return 0n;
   }
 
   const platformFeeAmount = getPlatformFeeAmount({
@@ -518,14 +518,10 @@ async function generateSwapFormAssetData({
 
 function generateSwapQuoteErrorMessage({
   error,
-  assetIn,
-  // additionalInformation
-  isSwapRouterEnabled
+  assetIn
 }: {
   error: unknown;
-  isSwapRouterEnabled: boolean;
   assetIn: SimpleAsset | null;
-  // additionalInformation?: Record<string, unknown>;
 }): string {
   if (!(error instanceof SwapQuoteError)) {
     // sendSentryAnException(error, {
@@ -540,23 +536,15 @@ function generateSwapQuoteErrorMessage({
 
   switch (error.type) {
     case SwapQuoteErrorType.NoAvailablePoolError:
-      if (isSwapRouterEnabled) {
-        errorMessage =
-          "There are no available pools or a possible swap route to perform this swap. Please select different assets.";
-      } else {
-        errorMessage =
-          "There is no available pool for this swap. However, you can enable the swap router to perform this swap with multiple pools.";
-      }
+      errorMessage =
+        "There are no available pools or a possible swap route to perform this swap. Please select different assets.";
+
       break;
 
     case SwapQuoteErrorType.OutputAmountExceedsAvailableLiquidityError:
-      if (isSwapRouterEnabled) {
-        errorMessage =
-          "There is not enough liquidity in the pool and there is no possible swap route for this swap. Please try with different amounts.";
-      } else {
-        errorMessage =
-          "There is not enough liquidity for this swap. However, you can try with different amounts or enable the swap router to perform this swap with multiple pools.";
-      }
+      errorMessage =
+        "There is not enough liquidity in the pool and there is no possible swap route for this swap. Please try with different amounts.";
+
       break;
 
     case SwapQuoteErrorType.SwapRouterInsufficientReservesError:
@@ -585,10 +573,9 @@ function generateSwapQuoteErrorMessage({
     }
 
     default:
-      if (isSwapRouterEnabled) {
-        errorMessage =
-          "There are no available pools or a possible swap route to perform this swap. Please select different assets.";
-      }
+      errorMessage =
+        "There are no available pools or a possible swap route to perform this swap. Please select different assets.";
+
       break;
   }
 
@@ -659,9 +646,8 @@ function getPlatformFeeAmount({assetInAmount}: {assetInAmount: number | bigint})
   const platformFeePercentage = getPlatformFeePercentage();
 
   return platformFeePercentage
-    ? // eslint-disable-next-line no-magic-numbers
-      (Number(assetInAmount) * platformFeePercentage) / 100
-    : 0;
+    ? BigInt(Math.floor(Number(assetInAmount) * percentToDecimal(platformFeePercentage)))
+    : 0n;
 }
 
 async function generatePlatformFeeTransaction({
@@ -681,14 +667,14 @@ async function generatePlatformFeeTransaction({
 
   const platformFeeTxn = isALGO(assetIn.id)
     ? algosdk.makePaymentTxnWithSuggestedParamsFromObject({
-        from: accountAddress,
-        to: platformFeeAccount,
+        sender: accountAddress,
+        receiver: platformFeeAccount,
         amount,
         suggestedParams
       })
     : algosdk.makeAssetTransferTxnWithSuggestedParamsFromObject({
-        from: accountAddress,
-        to: platformFeeAccount,
+        sender: accountAddress,
+        receiver: platformFeeAccount,
         assetIndex: assetIn.id,
         amount,
         suggestedParams
