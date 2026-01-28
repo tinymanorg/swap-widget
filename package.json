@@ -1,6 +1,6 @@
 {
   "name": "swap-widget",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "homepage": "https://tinymanorg.github.io/swap-widget/",
   "dependencies": {
@@ -12,7 +12,7 @@
     "@json-rpc-tools/utils": "^1.7.6",
     "@mui/material": "^5.11.11",
     "@perawallet/connect": "^1.4.2",
-    "@tinymanorg/tinyman-js-sdk": "github:tinymanorg/tinyman-js-sdk#b5d29e0482514e442b1983c68aa348ab1d6b7142",
+    "@tinymanorg/tinyman-js-sdk": "5.1.4",
     "@walletconnect/sign-client": "^2.13.0",
     "@walletconnect/types": "^2.13.0",
     "@walletconnect/utils": "^2.13.0",
