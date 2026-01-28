@@ -1,28 +1,26 @@
-import algosdk from "algosdk";
 import {
-  SwapType,
-  convertFromBaseUnits,
-  applySlippageToAmount,
+  ALGO_ASSET,
+  CONTRACT_VERSION,
   MINIMUM_BALANCE_REQUIRED_PER_ASSET,
-  convertToBaseUnits,
+  SignerTransaction,
+  Swap,
   SwapQuote,
-  SwapQuoteType,
-  getAssetInAndAssetOutFromSwapQuote,
-  getSwapQuotePriceImpact,
   SwapQuoteError,
   SwapQuoteErrorType,
-  getV2MinSwapAssetInAmount,
-  Swap,
-  SignerTransaction,
+  SwapType,
+  applySlippageToAmount,
   combineAndRegroupSignerTxns,
+  convertFromBaseUnits,
+  convertToBaseUnits,
   generateOptIntoAssetTxns,
-  ALGO_ASSET,
+  getAssetInAndAssetOutFromSwapQuote,
   getAssetInFromSwapQuote,
+  getSwapQuotePriceImpact,
   getSwapTotalFee,
-  CONTRACT_VERSION,
-  SwapRouterResponse
+  getV2MinSwapAssetInAmount
 } from "@tinymanorg/tinyman-js-sdk";
 import {AssetWithIdAndAmount} from "@tinymanorg/tinyman-js-sdk/dist/util/asset/assetModels";
+import algosdk from "algosdk";
 
 import {AssetListItemData, SimpleAsset} from "../../asset/util/assetModels";
 import {
@@ -37,7 +35,9 @@ import {
   isALGO,
   isValidAssetID
 } from "../../asset/util/assetUtils";
-import {AppStateAccountData} from "../../wallet/account/accountTypes";
+import {PREFERRED_NETWORK, SWAP_SLIPPAGE} from "../../core/constants";
+import {algod} from "../../core/integrations/algosdk/AlgodManager";
+import {generateErrorMessage} from "../../core/util/error/errorUtils";
 import {
   convertToStringRepresentation,
   isPositiveNumber,
@@ -45,20 +45,18 @@ import {
   percentToDecimal,
   roundNumber
 } from "../../core/util/number/numberUtils";
-import {initialSwapFormState} from "./context/SwapFormContext.constants";
+import {SwapWidgetSearchParamKey} from "../../core/widgetTypes";
+import {getPlatformFeePercentage} from "../../core/widgetUtils";
+import {AppStateAccountData} from "../../wallet/account/accountTypes";
 import SwapError from "../error/SwapError";
+import {initialSwapFormState} from "./context/SwapFormContext.constants";
+import {DEFAULT_SWAP_ASSET_IDS} from "./SwapForm.constants";
 import {
   SwapFormState,
   SwapFormTextFieldNames,
-  SwapImpact,
-  SwapFundSufficiencyInformation
+  SwapFundSufficiencyInformation,
+  SwapImpact
 } from "./SwapForm.types";
-import {algod} from "../../core/integrations/algosdk/AlgodManager";
-import {PREFERRED_NETWORK, SWAP_SLIPPAGE} from "../../core/constants";
-import {generateErrorMessage} from "../../core/util/error/errorUtils";
-import {SwapWidgetSearchParamKey} from "../../core/widgetTypes";
-import {DEFAULT_SWAP_ASSET_IDS} from "./SwapForm.constants";
-import {getPlatformFeePercentage} from "../../core/widgetUtils";
 
 function generateInitialSwapFormState({account}: {account: AppStateAccountData | null}) {
   const state = {...initialSwapFormState};
@@ -155,23 +153,8 @@ function calculateEstimatedSwapImpact({
           )
         : 0,
     slippage,
-    totalFee:
-      getSwapFee(quote) +
-      getPlatformFeeAmount({
-        assetInAmount: quote_AssetIn.amount
-      }),
     priceImpact: getSwapQuotePriceImpact(quote)
   };
-}
-
-function getSwapFee(quote: SwapQuote) {
-  return quote.type === SwapQuoteType.Direct
-    ? BigInt(quote.data.quote.swapFee)
-    : calculateSwapRouteSwapFee(quote.data);
-}
-
-function calculateSwapRouteSwapFee(route: SwapRouterResponse) {
-  return BigInt(route.swap_fee ?? 0) * BigInt(route.pool_ids?.length ?? 0);
 }
 
 function isFixedInputSwap(state: SwapFormState) {
@@ -703,24 +686,23 @@ function getSwapFormErrorMessage(
 export {
   calculateEstimatedSwapImpact,
   determinePriceFromPairRatio,
-  generateSwapQuoteAssetData,
-  isFixedInputSwap,
-  getSwapTypeFromFormState,
   determineSwapAmounts,
-  hasEnoughFundsToCarryOutSwap,
-  getSwapFee,
-  shouldPromptInsufficientAlgoBalanceForSwap,
-  getMinRequiredAlgoForSwap,
-  getMinRequiredBalanceToSwap,
-  getSwapFundSufficiencyInformation,
   generateInitialSwapFormState,
-  generateSwapFormAssetIDs,
   generateSwapFormAssetData,
-  validateProvidedAssetIdsForSwap,
+  generateSwapFormAssetIDs,
+  generateSwapQuoteAssetData,
   generateSwapQuoteErrorMessage,
   generateSwapTxns,
+  getMinRequiredAlgoForSwap,
+  getMinRequiredBalanceToSwap,
+  getPlatformFeeAmount,
   getSwapFormErrorMessage,
-  getPlatformFeeAmount
+  getSwapFundSufficiencyInformation,
+  getSwapTypeFromFormState,
+  hasEnoughFundsToCarryOutSwap,
+  isFixedInputSwap,
+  shouldPromptInsufficientAlgoBalanceForSwap,
+  validateProvidedAssetIdsForSwap
 };
 
 /* eslint
