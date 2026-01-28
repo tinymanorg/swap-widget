@@ -628,7 +628,6 @@ async function generateSwapTxns({
 function getPlatformFeeAmount({assetInAmount}: {assetInAmount: number | bigint}) {
   const platformFeePercentage = getPlatformFeePercentage();
 
-  console.log("platformFeePercentage", platformFeePercentage);
   return platformFeePercentage
     ? BigInt(Math.floor(Number(assetInAmount) * percentToDecimal(platformFeePercentage)))
     : 0n;
